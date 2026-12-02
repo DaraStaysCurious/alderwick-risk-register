@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="{{CSP}}">
+  <title>Risk register | Alderwick Chart</title>
+  <link rel="icon" href="data:,">
+  <style>{{STYLE}}</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the content</a>
+
+  <header>
+    <p class="banner">
+      <strong>Synthetic data for demonstration.</strong> Do not enter real patient or company information.
+    </p>
+  </header>
+
+  <main id="main">
+    <div id="view-list">
+      <h1 id="list-heading" tabindex="-1">Alderwick Chart risk register</h1>
+      <p class="intro">
+        Five risks to Alderwick Chart, a fictional cloud-based electronic health record (EHR) that hospital staff use to record and track patient care.
+        Each score is likelihood &times; impact, from 1 (lowest) to 25 (highest). Inherent means before safeguards; residual means what remains after them.
+      </p>
+      <p class="intro" id="as-of"></p>
+
+      <nav class="toc" aria-label="On this page">
+        <ul>
+          <li><a href="#summary">Summary</a></li>
+          <li><a href="#heatmap">Heat map</a></li>
+          <li><a href="#effect">Effect of controls</a></li>
+          <li><a href="#upcoming">Coming up</a></li>
+          <li><a href="#register-section">Register</a></li>
+        </ul>
+      </nav>
+
+      <section id="summary" aria-labelledby="summary-heading">
+        <h2 id="summary-heading" tabindex="-1">Summary</h2>
+        <dl class="tiles" id="tiles"></dl>
+      </section>
+
+      <section id="heatmap" aria-labelledby="heat-heading">
+        <h2 id="heat-heading" tabindex="-1">Risk heat map</h2>
+        <p class="note">Each cell is one combination of likelihood (rows, 5 at the top) and impact (columns). The small number in a cell is its score. Select a cell that holds risks to filter the register below.</p>
+        <div class="toggle" role="group" aria-label="Heat map view">
+          <button type="button" id="heat-residual" aria-pressed="true">Residual (after controls)</button>
+          <button type="button" id="heat-inherent" aria-pressed="false">Inherent (before controls)</button>
+        </div>
+        <p id="heat-filter" class="note" hidden>
+          <span id="heat-filter-text"></span>
+          <a href="#register-section">Go to the register</a>
+          <button type="button" id="heat-filter-clear" class="link-button">Clear heat map filter</button>
+        </p>
+        <div class="table-wrap" role="region" aria-label="Heat map" tabindex="0">
+          <table id="heat-table" class="heat-table">
+            <caption id="heat-caption" class="visually-hidden"></caption>
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <ul class="legend" aria-label="Score bands">
+          <li><span class="band band-low">Low</span> 1&ndash;4</li>
+          <li><span class="band band-medium">Medium</span> 5&ndash;9</li>
+          <li><span class="band band-high">High</span> 10&ndash;16</li>
+          <li><span class="band band-critical">Critical</span> 17&ndash;25</li>
+        </ul>
+        <h3 id="heat-text-heading">Heat map as a table</h3>
+        <div class="table-wrap" role="region" aria-label="Heat map as a table" tabindex="0">
+          <table class="detail-table" id="heat-text-table">
+            <caption id="heat-text-caption" class="visually-hidden"></caption>
+            <thead>
+              <tr>
+                <th scope="col">Risk</th>
+                <th scope="col">Likelihood</th>
+                <th scope="col">Impact</th>
+                <th scope="col">Score</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="effect" aria-labelledby="effect-heading">
+        <h2 id="effect-heading" tabindex="-1">Effect of controls</h2>
+        <p class="note" id="effect-lead"></p>
+        <div class="table-wrap" role="region" aria-label="Risks by band before and after controls" tabindex="0">
+          <table class="detail-table effect-table" id="effect-table">
+            <caption class="visually-hidden">Number of risks in each band, before and after controls</caption>
+            <thead>
+              <tr>
+                <th scope="col">Band</th>
+                <th scope="col">Before controls (inherent)</th>
+                <th scope="col">After controls (residual)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="upcoming" aria-labelledby="upcoming-heading">
+        <h2 id="upcoming-heading" tabindex="-1">Coming up</h2>
+        <p class="note" id="upcoming-lead"></p>
+        <div class="table-wrap" role="region" aria-label="Upcoming dated items" tabindex="0">
+          <table class="detail-table" id="upcoming-table">
+            <caption class="visually-hidden">Upcoming actions, acceptance expiries and reviews, soonest first</caption>
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">What</th>
+                <th scope="col">Risk</th>
+                <th scope="col">Owner</th>
+                <th scope="col">When</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="register-section" aria-labelledby="register-heading">
+        <h2 id="register-heading" tabindex="-1">Register</h2>
+        <p class="note">Use the column headings to change the sort order. Select a risk title to see its full detail.</p>
+        <div class="filters" role="group" aria-label="Filter the register">
+          <div class="filter"><label for="f-category">Category</label><select id="f-category"></select></div>
+          <div class="filter"><label for="f-band">Residual band</label><select id="f-band"></select></div>
+          <div class="filter"><label for="f-status">Status</label><select id="f-status"></select></div>
+          <div class="filter"><label for="f-owner">Owner</label><select id="f-owner"></select></div>
+          <button type="button" id="filters-clear" class="button" disabled>Clear all filters</button>
+        </div>
+        <p id="count" class="count"></p>
+        <div class="table-wrap" role="region" aria-label="Risk register table" tabindex="0">
+          <table id="register">
+            <caption class="visually-hidden">Five risks, with sortable columns</caption>
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div id="view-detail" hidden>
+      <nav class="back" aria-label="Breadcrumb">
+        <a href="#register-section"><span aria-hidden="true">&larr; </span>Back to the register</a>
+      </nav>
+      <p id="risk-id" class="risk-id" hidden></p>
+      <h1 id="risk-heading" tabindex="-1">Risk detail</h1>
+      <p id="error" class="error" role="alert" hidden></p>
+      <div id="content"></div>
+    </div>
+
+    <p id="status" class="visually-hidden" role="status"></p>
+
+    <noscript><p class="error">This page needs JavaScript to show the register.</p></noscript>
+  </main>
+
+  <footer>
+    <p>Alderwick Health Systems is a fictional company. All names, numbers and dates are invented.</p>
+  </footer>
+
+  <script type="application/json" id="risk-data">{{DATA}}</script>
+  <script>{{SCRIPT}}</script>
+</body>
+</html>

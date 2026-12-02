@@ -1,0 +1,330 @@
+/* Extra styles for the standalone page: dashboard tiles, heat map, filters. */
+
+[hidden] {
+  display: none !important;
+}
+
+[tabindex='-1']:focus {
+  outline: none;
+}
+
+.asof {
+  margin-top: 0;
+}
+
+.toc ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+/* Summary tiles */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+
+.tile {
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 0.5rem;
+}
+
+.tile dd {
+  margin: 0;
+}
+
+.tile-label {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.tile-value {
+  margin: 0.25rem 0 !important;
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.tile-detail {
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+/* Toggle buttons */
+.toggle {
+  display: inline-flex;
+  flex-wrap: wrap;
+  margin: 0 0 1rem;
+  border: 2px solid var(--control-border);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.toggle button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  background: var(--bg);
+  color: var(--text);
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.toggle button + button {
+  border-left: 2px solid var(--control-border);
+}
+
+.toggle button[aria-pressed='true'] {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.toggle button:focus-visible {
+  outline-offset: -5px;
+}
+
+.button {
+  min-height: 2.75rem;
+  padding: 0.25rem 0.875rem;
+  background: var(--bg);
+  color: var(--text);
+  border: 2px solid var(--control-border);
+  border-radius: 0.375rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button:disabled {
+  color: var(--text-muted);
+  border-color: var(--rule);
+  cursor: not-allowed;
+}
+
+.link-button {
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem;
+  background: none;
+  color: var(--link);
+  border: 0;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+
+/* Heat map */
+.heat-table {
+  min-width: 34rem;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 4px;
+}
+
+.heat-table th,
+.heat-table thead td {
+  padding: 0.25rem;
+  background: none;
+  border: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: center;
+  vertical-align: bottom;
+}
+
+.heat-table tbody th {
+  width: 8rem;
+  text-align: right;
+  vertical-align: middle;
+}
+
+.heat-table thead td {
+  width: 8rem;
+}
+
+.axis-label {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.heat-table tbody td.heat-cell {
+  position: relative;
+  height: 5.5rem;
+  padding: 0.25rem;
+  border: 2px solid;
+  border-radius: 0.375rem;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.heat-score {
+  position: absolute;
+  top: 0.25rem;
+  left: 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.heat-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+  width: 100%;
+  min-height: 3.5rem;
+  margin-top: 0.5rem;
+  padding: 0.25rem;
+  background: var(--bg);
+  color: inherit;
+  border: 2px solid currentColor;
+  border-radius: 0.375rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.heat-btn[aria-pressed='true'] {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.heat-count {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.heat-ids {
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.cell-low {
+  background: var(--band-low-bg);
+  color: var(--band-low-text);
+  border-color: var(--band-low-border);
+}
+
+.cell-medium {
+  background: var(--band-medium-bg);
+  color: var(--band-medium-text);
+  border-color: var(--band-medium-border);
+}
+
+.cell-high {
+  background: var(--band-high-bg);
+  color: var(--band-high-text);
+  border-color: var(--band-high-border);
+}
+
+.cell-critical {
+  background: var(--band-critical-bg);
+  color: var(--band-critical-text);
+  border-color: var(--band-critical-border);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Effect of controls: counts with a bar beside each */
+.bar-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.bar-track {
+  flex: 1 1 6rem;
+  max-width: 14rem;
+  height: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 0.25rem;
+  overflow: hidden;
+}
+
+.bar {
+  display: block;
+  height: 100%;
+}
+
+.bar-low {
+  background: var(--band-low-border);
+}
+
+.bar-medium {
+  background: var(--band-medium-border);
+}
+
+.bar-high {
+  background: var(--band-high-border);
+}
+
+.bar-critical {
+  background: var(--band-critical-border);
+}
+
+.bar-count {
+  min-width: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Filters */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1rem;
+  margin: 0 0 0.75rem;
+}
+
+.filter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.filter label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+select {
+  min-height: 2.75rem;
+  padding: 0.25rem 0.5rem;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--control-border);
+  border-radius: 0.375rem;
+  font: inherit;
+}
+
+.count {
+  margin: 0 0 0.75rem;
+  color: var(--text-muted);
+}
+
+#view-list section {
+  margin-top: 2.5rem;
+}
+
+#view-list section h2 {
+  margin-top: 0;
+}

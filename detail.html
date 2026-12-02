@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Risk detail | Alderwick Chart</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/detail.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the risk details</a>
+
+  <header>
+    <p class="banner">
+      <strong>Synthetic data for demonstration.</strong> Do not enter real patient or company information.
+    </p>
+  </header>
+
+  <main id="main">
+    <p id="file-hint" class="note">
+      <strong>No risks showing?</strong> Browsers will not run this page when it is opened by double-clicking the file. Open <code>docs/index.html</code> instead (the complete dashboard), or run <code>npm start</code> and go to http://127.0.0.1:8080/.
+    </p>
+    <nav class="back" aria-label="Breadcrumb">
+      <a href="index.html"><span aria-hidden="true">&larr; </span>Back to the register</a>
+    </nav>
+
+    <p id="risk-id" class="risk-id" hidden></p>
+    <h1 id="risk-heading">Risk detail</h1>
+
+    <p id="error" class="error" role="alert" hidden></p>
+
+    <div id="content"></div>
+
+    <noscript><p class="error">This page needs JavaScript to load its data.</p></noscript>
+  </main>
+
+  <footer>
+    <p>Alderwick Health Systems is a fictional company. All names, numbers and dates are invented.</p>
+  </footer>
+</body>
+</html>

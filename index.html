@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Risk register | Alderwick Chart</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/register.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the risk register</a>
+
+  <header>
+    <p class="banner">
+      <strong>Synthetic data for demonstration.</strong> Do not enter real patient or company information.
+    </p>
+  </header>
+
+  <main id="main">
+    <p id="file-hint" class="note">
+      <strong>No risks showing?</strong> Browsers will not run this page when it is opened by double-clicking the file. Open <code>docs/index.html</code> instead (the complete dashboard), or run <code>npm start</code> and go to http://127.0.0.1:8080/.
+    </p>
+    <h1>Alderwick Chart risk register</h1>
+    <p class="intro">
+      Five risks to Alderwick Chart, a fictional cloud-based electronic health record (EHR) that hospital staff use to record and track patient care.
+      Each score is likelihood &times; impact, from 1 (lowest) to 25 (highest). Residual means what remains after safeguards. Use the column headings to change the sort order.
+    </p>
+
+    <p id="status" class="visually-hidden" role="status"></p>
+    <p id="error" class="error" role="alert" hidden></p>
+
+    <div class="table-wrap" role="region" aria-label="Risk register table" tabindex="0">
+      <table id="register">
+        <caption class="visually-hidden">Five risks, with sortable columns</caption>
+        <thead>
+          <tr>
+            <th scope="col" data-key="id" aria-sort="none"><button type="button" class="sort-button"><span class="sort-label">ID</span><span class="sort-state visually-hidden"></span><span class="sort-arrow" aria-hidden="true"></span></button></th>
+            <th scope="col" data-key="title" aria-sort="none"><button type="button" class="sort-button"><span class="sort-label">Risk</span><span class="sort-state visually-hidden"></span><span class="sort-arrow" aria-hidden="true"></span></button></th>
+            <th scope="col" data-key="category" aria-sort="none"><button type="button" class="sort-button"><span class="sort-label">Category</span><span class="sort-state visually-hidden"></span><span class="sort-arrow" aria-hidden="true"></span></button></th>
+            <th scope="col" data-key="owner" aria-sort="none"><button type="button" class="sort-button"><span class="sort-label">Owner</span><span class="sort-state visually-hidden"></span><span class="sort-arrow" aria-hidden="true"></span></button></th>
+            <th scope="col" data-key="inherent" aria-sort="none"><button type="button" class="sort-button"><span class="sort-label">Inherent score</span><span class="sort-state visually-hidden"></span><span class="sort-arrow" aria-hidden="true"></span></button></th>
+            <th scope="col" data-key="residual" aria-sort="none"><button type="button" class="sort-button"><span class="sort-label">Residual score</span><span class="sort-state visually-hidden"></span><span class="sort-arrow" aria-hidden="true"></span></button></th>
+            <th scope="col" data-key="treatment" aria-sort="none"><button type="button" class="sort-button"><span class="sort-label">Treatment</span><span class="sort-state visually-hidden"></span><span class="sort-arrow" aria-hidden="true"></span></button></th>
+            <th scope="col" data-key="status" aria-sort="none"><button type="button" class="sort-button"><span class="sort-label">Status</span><span class="sort-state visually-hidden"></span><span class="sort-arrow" aria-hidden="true"></span></button></th>
+            <th scope="col" data-key="next_review" aria-sort="none"><button type="button" class="sort-button"><span class="sort-label">Next review</span><span class="sort-state visually-hidden"></span><span class="sort-arrow" aria-hidden="true"></span></button></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <noscript><p class="error">This register needs JavaScript to load its data.</p></noscript>
+  </main>
+
+  <footer>
+    <p>Alderwick Health Systems is a fictional company. All names, numbers and dates are invented.</p>
+  </footer>
+</body>
+</html>

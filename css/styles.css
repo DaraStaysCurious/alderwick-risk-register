@@ -1,0 +1,337 @@
+/* Alderwick Chart risk register. System fonts only; no third-party resources. */
+
+:root {
+  color-scheme: light;
+
+  --text: #1b1f23;
+  --text-muted: #4a5560;
+  --bg: #ffffff;
+  --surface: #f3f5f7;
+  --rule: #c9d0d6;
+  --control-border: #6b7782;
+  --focus: #0b57d0;
+  --link: #0a4fb8;
+
+  --banner-bg: #fff3c4;
+  --banner-text: #3d2e00;
+  --banner-border: #8a6a00;
+
+  --error-bg: #fdeaea;
+  --error-text: #5c0a0a;
+  --error-border: #a61b1b;
+
+  --band-low-bg: #e3f3e6;
+  --band-low-text: #0b3d1a;
+  --band-low-border: #1e7e34;
+  --band-medium-bg: #fff1c9;
+  --band-medium-text: #4a3500;
+  --band-medium-border: #8a6a00;
+  --band-high-bg: #fde4d3;
+  --band-high-text: #6b2400;
+  --band-high-border: #b34700;
+  --band-critical-bg: #fbdcdc;
+  --band-critical-text: #5c0a0a;
+  --band-critical-border: #a61b1b;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: -4rem;
+  z-index: 10;
+  padding: 0.5rem 0.875rem;
+  background: var(--bg);
+  color: var(--text);
+  border: 2px solid var(--text);
+  border-radius: 0.25rem;
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  top: 0.75rem;
+}
+
+.banner {
+  margin: 0;
+  padding: 0.625rem 1rem;
+  background: var(--banner-bg);
+  color: var(--banner-text);
+  border-bottom: 2px solid var(--banner-border);
+  text-align: center;
+}
+
+a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+main {
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 2rem;
+}
+
+h1 {
+  margin: 0 0 0.5rem;
+  font-size: 1.75rem;
+  line-height: 1.25;
+}
+
+.intro {
+  max-width: 48rem;
+  margin: 0 0 1.5rem;
+  color: var(--text-muted);
+}
+
+.error {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--error-bg);
+  color: var(--error-text);
+  border: 2px solid var(--error-border);
+  border-radius: 0.25rem;
+}
+
+/* The table scrolls inside its own box on narrow screens; the page itself never scrolls sideways. */
+.table-wrap {
+  position: relative; /* keeps visually hidden text inside the scroll box */
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  border-radius: 0.5rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+#register {
+  min-width: 62rem;
+}
+
+.detail-table {
+  min-width: 36rem;
+}
+
+.detail-table thead th {
+  padding: 0.625rem 0.75rem;
+}
+
+.detail-table tbody th {
+  white-space: nowrap;
+}
+
+thead th {
+  padding: 0;
+  background: var(--surface);
+  border-bottom: 2px solid var(--control-border);
+  text-align: left;
+  vertical-align: bottom;
+}
+
+.sort-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  margin: 0;
+  background: transparent;
+  color: var(--text);
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sort-button:hover {
+  background: var(--rule);
+}
+
+.sort-arrow {
+  min-width: 1em;
+  font-size: 0.75rem;
+}
+
+tbody th,
+tbody td {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+tbody tr:last-child th,
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.row-id {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.risk-title {
+  min-width: 15rem;
+  font-weight: 600;
+}
+
+.owner-name,
+.owner-title {
+  display: block;
+}
+
+.owner-title,
+.factors {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.factors {
+  white-space: nowrap;
+}
+
+.score {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bands are always written out as words; colour is only a second signal. */
+.band {
+  display: inline-block;
+  padding: 0.0625rem 0.5rem;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.band-low {
+  background: var(--band-low-bg);
+  color: var(--band-low-text);
+  border-color: var(--band-low-border);
+}
+
+.band-medium {
+  background: var(--band-medium-bg);
+  color: var(--band-medium-text);
+  border-color: var(--band-medium-border);
+}
+
+.band-high {
+  background: var(--band-high-bg);
+  color: var(--band-high-text);
+  border-color: var(--band-high-border);
+}
+
+.band-critical {
+  background: var(--band-critical-bg);
+  color: var(--band-critical-text);
+  border-color: var(--band-critical-border);
+}
+
+/* Detail page */
+.back {
+  margin: 0 0 1rem;
+}
+
+.risk-id {
+  margin: 0;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+h2 {
+  margin: 2rem 0 0.75rem;
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+h3 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.0625rem;
+  line-height: 1.3;
+}
+
+.note {
+  max-width: 48rem;
+  margin: 0 0 0.75rem;
+  color: var(--text-muted);
+}
+
+.list-label {
+  margin: 1rem 0 0.25rem;
+  font-weight: 600;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: minmax(8rem, 13rem) minmax(0, 1fr);
+  gap: 0.5rem 1.5rem;
+  max-width: 60rem;
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.facts dd {
+  margin: 0;
+}
+
+@media (max-width: 36rem) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .facts dd {
+    margin-bottom: 0.75rem;
+  }
+}
+
+footer {
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: 0 1rem 2rem;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}

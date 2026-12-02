@@ -1,0 +1,2300 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-39HU2YJKTgsShCOpegYvvmxqVk44PCqZGwIF8XQsEik='; style-src 'sha256-qWJTSzAMQdTfDb8gXe2uPqYRLAu4qWBij3CttoOmFnQ='; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>Risk register | Alderwick Chart</title>
+  <link rel="icon" href="data:,">
+  <style>/* Alderwick Chart risk register. System fonts only; no third-party resources. */
+
+:root {
+  color-scheme: light;
+
+  --text: #1b1f23;
+  --text-muted: #4a5560;
+  --bg: #ffffff;
+  --surface: #f3f5f7;
+  --rule: #c9d0d6;
+  --control-border: #6b7782;
+  --focus: #0b57d0;
+  --link: #0a4fb8;
+
+  --banner-bg: #fff3c4;
+  --banner-text: #3d2e00;
+  --banner-border: #8a6a00;
+
+  --error-bg: #fdeaea;
+  --error-text: #5c0a0a;
+  --error-border: #a61b1b;
+
+  --band-low-bg: #e3f3e6;
+  --band-low-text: #0b3d1a;
+  --band-low-border: #1e7e34;
+  --band-medium-bg: #fff1c9;
+  --band-medium-text: #4a3500;
+  --band-medium-border: #8a6a00;
+  --band-high-bg: #fde4d3;
+  --band-high-text: #6b2400;
+  --band-high-border: #b34700;
+  --band-critical-bg: #fbdcdc;
+  --band-critical-text: #5c0a0a;
+  --band-critical-border: #a61b1b;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: -4rem;
+  z-index: 10;
+  padding: 0.5rem 0.875rem;
+  background: var(--bg);
+  color: var(--text);
+  border: 2px solid var(--text);
+  border-radius: 0.25rem;
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  top: 0.75rem;
+}
+
+.banner {
+  margin: 0;
+  padding: 0.625rem 1rem;
+  background: var(--banner-bg);
+  color: var(--banner-text);
+  border-bottom: 2px solid var(--banner-border);
+  text-align: center;
+}
+
+a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+main {
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 2rem;
+}
+
+h1 {
+  margin: 0 0 0.5rem;
+  font-size: 1.75rem;
+  line-height: 1.25;
+}
+
+.intro {
+  max-width: 48rem;
+  margin: 0 0 1.5rem;
+  color: var(--text-muted);
+}
+
+.error {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--error-bg);
+  color: var(--error-text);
+  border: 2px solid var(--error-border);
+  border-radius: 0.25rem;
+}
+
+/* The table scrolls inside its own box on narrow screens; the page itself never scrolls sideways. */
+.table-wrap {
+  position: relative; /* keeps visually hidden text inside the scroll box */
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  border-radius: 0.5rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+#register {
+  min-width: 62rem;
+}
+
+.detail-table {
+  min-width: 36rem;
+}
+
+.detail-table thead th {
+  padding: 0.625rem 0.75rem;
+}
+
+.detail-table tbody th {
+  white-space: nowrap;
+}
+
+thead th {
+  padding: 0;
+  background: var(--surface);
+  border-bottom: 2px solid var(--control-border);
+  text-align: left;
+  vertical-align: bottom;
+}
+
+.sort-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  margin: 0;
+  background: transparent;
+  color: var(--text);
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sort-button:hover {
+  background: var(--rule);
+}
+
+.sort-arrow {
+  min-width: 1em;
+  font-size: 0.75rem;
+}
+
+tbody th,
+tbody td {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+tbody tr:last-child th,
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.row-id {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.risk-title {
+  min-width: 15rem;
+  font-weight: 600;
+}
+
+.owner-name,
+.owner-title {
+  display: block;
+}
+
+.owner-title,
+.factors {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.factors {
+  white-space: nowrap;
+}
+
+.score {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bands are always written out as words; colour is only a second signal. */
+.band {
+  display: inline-block;
+  padding: 0.0625rem 0.5rem;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.band-low {
+  background: var(--band-low-bg);
+  color: var(--band-low-text);
+  border-color: var(--band-low-border);
+}
+
+.band-medium {
+  background: var(--band-medium-bg);
+  color: var(--band-medium-text);
+  border-color: var(--band-medium-border);
+}
+
+.band-high {
+  background: var(--band-high-bg);
+  color: var(--band-high-text);
+  border-color: var(--band-high-border);
+}
+
+.band-critical {
+  background: var(--band-critical-bg);
+  color: var(--band-critical-text);
+  border-color: var(--band-critical-border);
+}
+
+/* Detail page */
+.back {
+  margin: 0 0 1rem;
+}
+
+.risk-id {
+  margin: 0;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+h2 {
+  margin: 2rem 0 0.75rem;
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+h3 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.0625rem;
+  line-height: 1.3;
+}
+
+.note {
+  max-width: 48rem;
+  margin: 0 0 0.75rem;
+  color: var(--text-muted);
+}
+
+.list-label {
+  margin: 1rem 0 0.25rem;
+  font-weight: 600;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: minmax(8rem, 13rem) minmax(0, 1fr);
+  gap: 0.5rem 1.5rem;
+  max-width: 60rem;
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.facts dd {
+  margin: 0;
+}
+
+@media (max-width: 36rem) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .facts dd {
+    margin-bottom: 0.75rem;
+  }
+}
+
+footer {
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: 0 1rem 2rem;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+/* Extra styles for the standalone page: dashboard tiles, heat map, filters. */
+
+[hidden] {
+  display: none !important;
+}
+
+[tabindex='-1']:focus {
+  outline: none;
+}
+
+.asof {
+  margin-top: 0;
+}
+
+.toc ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+/* Summary tiles */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+
+.tile {
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 0.5rem;
+}
+
+.tile dd {
+  margin: 0;
+}
+
+.tile-label {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.tile-value {
+  margin: 0.25rem 0 !important;
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.tile-detail {
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+/* Toggle buttons */
+.toggle {
+  display: inline-flex;
+  flex-wrap: wrap;
+  margin: 0 0 1rem;
+  border: 2px solid var(--control-border);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.toggle button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  background: var(--bg);
+  color: var(--text);
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.toggle button + button {
+  border-left: 2px solid var(--control-border);
+}
+
+.toggle button[aria-pressed='true'] {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.toggle button:focus-visible {
+  outline-offset: -5px;
+}
+
+.button {
+  min-height: 2.75rem;
+  padding: 0.25rem 0.875rem;
+  background: var(--bg);
+  color: var(--text);
+  border: 2px solid var(--control-border);
+  border-radius: 0.375rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button:disabled {
+  color: var(--text-muted);
+  border-color: var(--rule);
+  cursor: not-allowed;
+}
+
+.link-button {
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem;
+  background: none;
+  color: var(--link);
+  border: 0;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+
+/* Heat map */
+.heat-table {
+  min-width: 34rem;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 4px;
+}
+
+.heat-table th,
+.heat-table thead td {
+  padding: 0.25rem;
+  background: none;
+  border: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: center;
+  vertical-align: bottom;
+}
+
+.heat-table tbody th {
+  width: 8rem;
+  text-align: right;
+  vertical-align: middle;
+}
+
+.heat-table thead td {
+  width: 8rem;
+}
+
+.axis-label {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.heat-table tbody td.heat-cell {
+  position: relative;
+  height: 5.5rem;
+  padding: 0.25rem;
+  border: 2px solid;
+  border-radius: 0.375rem;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.heat-score {
+  position: absolute;
+  top: 0.25rem;
+  left: 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.heat-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+  width: 100%;
+  min-height: 3.5rem;
+  margin-top: 0.5rem;
+  padding: 0.25rem;
+  background: var(--bg);
+  color: inherit;
+  border: 2px solid currentColor;
+  border-radius: 0.375rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.heat-btn[aria-pressed='true'] {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.heat-count {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.heat-ids {
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.cell-low {
+  background: var(--band-low-bg);
+  color: var(--band-low-text);
+  border-color: var(--band-low-border);
+}
+
+.cell-medium {
+  background: var(--band-medium-bg);
+  color: var(--band-medium-text);
+  border-color: var(--band-medium-border);
+}
+
+.cell-high {
+  background: var(--band-high-bg);
+  color: var(--band-high-text);
+  border-color: var(--band-high-border);
+}
+
+.cell-critical {
+  background: var(--band-critical-bg);
+  color: var(--band-critical-text);
+  border-color: var(--band-critical-border);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Effect of controls: counts with a bar beside each */
+.bar-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.bar-track {
+  flex: 1 1 6rem;
+  max-width: 14rem;
+  height: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 0.25rem;
+  overflow: hidden;
+}
+
+.bar {
+  display: block;
+  height: 100%;
+}
+
+.bar-low {
+  background: var(--band-low-border);
+}
+
+.bar-medium {
+  background: var(--band-medium-border);
+}
+
+.bar-high {
+  background: var(--band-high-border);
+}
+
+.bar-critical {
+  background: var(--band-critical-border);
+}
+
+.bar-count {
+  min-width: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Filters */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1rem;
+  margin: 0 0 0.75rem;
+}
+
+.filter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.filter label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+select {
+  min-height: 2.75rem;
+  padding: 0.25rem 0.5rem;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--control-border);
+  border-radius: 0.375rem;
+  font: inherit;
+}
+
+.count {
+  margin: 0 0 0.75rem;
+  color: var(--text-muted);
+}
+
+#view-list section {
+  margin-top: 2.5rem;
+}
+
+#view-list section h2 {
+  margin-top: 0;
+}
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the content</a>
+
+  <header>
+    <p class="banner">
+      <strong>Synthetic data for demonstration.</strong> Do not enter real patient or company information.
+    </p>
+  </header>
+
+  <main id="main">
+    <div id="view-list">
+      <h1 id="list-heading" tabindex="-1">Alderwick Chart risk register</h1>
+      <p class="intro">
+        Five risks to Alderwick Chart, a fictional cloud-based electronic health record (EHR) that hospital staff use to record and track patient care.
+        Each score is likelihood &times; impact, from 1 (lowest) to 25 (highest). Inherent means before safeguards; residual means what remains after them.
+      </p>
+      <p class="intro" id="as-of"></p>
+
+      <nav class="toc" aria-label="On this page">
+        <ul>
+          <li><a href="#summary">Summary</a></li>
+          <li><a href="#heatmap">Heat map</a></li>
+          <li><a href="#effect">Effect of controls</a></li>
+          <li><a href="#upcoming">Coming up</a></li>
+          <li><a href="#register-section">Register</a></li>
+        </ul>
+      </nav>
+
+      <section id="summary" aria-labelledby="summary-heading">
+        <h2 id="summary-heading" tabindex="-1">Summary</h2>
+        <dl class="tiles" id="tiles"></dl>
+      </section>
+
+      <section id="heatmap" aria-labelledby="heat-heading">
+        <h2 id="heat-heading" tabindex="-1">Risk heat map</h2>
+        <p class="note">Each cell is one combination of likelihood (rows, 5 at the top) and impact (columns). The small number in a cell is its score. Select a cell that holds risks to filter the register below.</p>
+        <div class="toggle" role="group" aria-label="Heat map view">
+          <button type="button" id="heat-residual" aria-pressed="true">Residual (after controls)</button>
+          <button type="button" id="heat-inherent" aria-pressed="false">Inherent (before controls)</button>
+        </div>
+        <p id="heat-filter" class="note" hidden>
+          <span id="heat-filter-text"></span>
+          <a href="#register-section">Go to the register</a>
+          <button type="button" id="heat-filter-clear" class="link-button">Clear heat map filter</button>
+        </p>
+        <div class="table-wrap" role="region" aria-label="Heat map" tabindex="0">
+          <table id="heat-table" class="heat-table">
+            <caption id="heat-caption" class="visually-hidden"></caption>
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <ul class="legend" aria-label="Score bands">
+          <li><span class="band band-low">Low</span> 1&ndash;4</li>
+          <li><span class="band band-medium">Medium</span> 5&ndash;9</li>
+          <li><span class="band band-high">High</span> 10&ndash;16</li>
+          <li><span class="band band-critical">Critical</span> 17&ndash;25</li>
+        </ul>
+        <h3 id="heat-text-heading">Heat map as a table</h3>
+        <div class="table-wrap" role="region" aria-label="Heat map as a table" tabindex="0">
+          <table class="detail-table" id="heat-text-table">
+            <caption id="heat-text-caption" class="visually-hidden"></caption>
+            <thead>
+              <tr>
+                <th scope="col">Risk</th>
+                <th scope="col">Likelihood</th>
+                <th scope="col">Impact</th>
+                <th scope="col">Score</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="effect" aria-labelledby="effect-heading">
+        <h2 id="effect-heading" tabindex="-1">Effect of controls</h2>
+        <p class="note" id="effect-lead"></p>
+        <div class="table-wrap" role="region" aria-label="Risks by band before and after controls" tabindex="0">
+          <table class="detail-table effect-table" id="effect-table">
+            <caption class="visually-hidden">Number of risks in each band, before and after controls</caption>
+            <thead>
+              <tr>
+                <th scope="col">Band</th>
+                <th scope="col">Before controls (inherent)</th>
+                <th scope="col">After controls (residual)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="upcoming" aria-labelledby="upcoming-heading">
+        <h2 id="upcoming-heading" tabindex="-1">Coming up</h2>
+        <p class="note" id="upcoming-lead"></p>
+        <div class="table-wrap" role="region" aria-label="Upcoming dated items" tabindex="0">
+          <table class="detail-table" id="upcoming-table">
+            <caption class="visually-hidden">Upcoming actions, acceptance expiries and reviews, soonest first</caption>
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">What</th>
+                <th scope="col">Risk</th>
+                <th scope="col">Owner</th>
+                <th scope="col">When</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="register-section" aria-labelledby="register-heading">
+        <h2 id="register-heading" tabindex="-1">Register</h2>
+        <p class="note">Use the column headings to change the sort order. Select a risk title to see its full detail.</p>
+        <div class="filters" role="group" aria-label="Filter the register">
+          <div class="filter"><label for="f-category">Category</label><select id="f-category"></select></div>
+          <div class="filter"><label for="f-band">Residual band</label><select id="f-band"></select></div>
+          <div class="filter"><label for="f-status">Status</label><select id="f-status"></select></div>
+          <div class="filter"><label for="f-owner">Owner</label><select id="f-owner"></select></div>
+          <button type="button" id="filters-clear" class="button" disabled>Clear all filters</button>
+        </div>
+        <p id="count" class="count"></p>
+        <div class="table-wrap" role="region" aria-label="Risk register table" tabindex="0">
+          <table id="register">
+            <caption class="visually-hidden">Five risks, with sortable columns</caption>
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div id="view-detail" hidden>
+      <nav class="back" aria-label="Breadcrumb">
+        <a href="#register-section"><span aria-hidden="true">&larr; </span>Back to the register</a>
+      </nav>
+      <p id="risk-id" class="risk-id" hidden></p>
+      <h1 id="risk-heading" tabindex="-1">Risk detail</h1>
+      <p id="error" class="error" role="alert" hidden></p>
+      <div id="content"></div>
+    </div>
+
+    <p id="status" class="visually-hidden" role="status"></p>
+
+    <noscript><p class="error">This page needs JavaScript to show the register.</p></noscript>
+  </main>
+
+  <footer>
+    <p>Alderwick Health Systems is a fictional company. All names, numbers and dates are invented.</p>
+  </footer>
+
+  <script type="application/json" id="risk-data">{"company":{"name":"Alderwick Health Systems","product":"Alderwick Chart","description":"Cloud-based electronic health record used by nurses, physicians and registration staff at about 60 US hospitals","employees":350,"hosting":"AWS","as_of":"2026-11-25","synthetic":true},"risks":[{"id":"R-001","title":"Cloud storage misconfiguration exposes patient data","category":"Cloud","statement":{"cause":"Scanned chart documents sit in cloud storage and infrastructure changes ship weekly","event":"A storage bucket or snapshot is set to public or shared too widely","consequence":"Patient records are exposed, hospitals must notify patients, and regulators open inquiries"},"assets":["Scanned chart document storage","Database snapshots"],"owner":{"name":"Priya Raman","title":"VP Engineering"},"analyst":"Dara","inherent":{"likelihood":4,"impact":5,"rationale":"Misconfiguration is one of the most common causes of cloud incidents, and one public bucket could expose more than 50,000 records."},"controls":[{"id":"C-001","description":"Organization-wide block on public storage access, enforced by policy","type":"preventive","status":"in place","iso_ref":"A.8.9 Configuration management"},{"id":"C-002","description":"Continuous configuration monitoring with alerts for public or unencrypted storage","type":"detective","status":"in place","iso_ref":"A.8.16 Monitoring activities"},{"id":"C-003","description":"Infrastructure-as-code scanning blocks insecure storage definitions before release","type":"preventive","status":"partial","iso_ref":"A.8.25 Secure development life cycle"},{"id":"C-004","description":"Patient data encrypted at rest with customer-managed keys","type":"preventive","status":"in place","iso_ref":"A.8.24 Use of cryptography"}],"residual":{"likelihood":2,"impact":4,"rationale":"Blocking and monitoring make public exposure unlikely. Encrypted objects need key access to be read, so impact drops one level, but other sharing paths remain."},"treatment":{"analyst_recommendation":"Mitigate. Finish infrastructure-as-code scanning, which covers 8 of 12 release pipelines today.","decision":"mitigate","rationale":"Existing controls already bring the risk to Medium. Closing the scanning gap removes the main remaining path.","actions":[{"action":"Extend code scanning to the remaining 4 release pipelines","owner":"Priya Raman","due":"2027-01-29","status":"in progress"},{"action":"Run a storage exposure test and report results to the CISO","owner":"Priya Raman","due":"2027-02-26","status":"planned"}]},"acceptance":null,"status":"In treatment","regulatory_drivers":["HIPAA Security Rule: access control (45 CFR 164.312(a)(1))","HIPAA Breach Notification Rule (45 CFR 164.400-414)"],"last_reviewed":"2026-11-10","next_review":"2027-05-10","history":[{"date":"2026-11-10","who":"Dara","summary":"Initial assessment"}]},{"id":"R-002","title":"Subprocessor breach exposes patient data","category":"Third party","statement":{"cause":"Alderwick shares patient data with 9 outside companies, such as transcription and appointment-reminder services, whose security it cannot directly control","event":"One of them is breached or mishandles the data","consequence":"Patient data is exposed, several hospitals must notify patients, and contract penalties follow"},"assets":["Transcription service data feed","Appointment-reminder messages"],"owner":{"name":"Marcus Delgado","title":"Head of Procurement and Vendor Management"},"analyst":"Dara","inherent":{"likelihood":3,"impact":5,"rationale":"Healthcare supply chains are frequent breach targets, and one subprocessor could hold data for many hospitals at once."},"controls":[{"id":"C-001","description":"Security questionnaire and evidence review before onboarding any subprocessor","type":"preventive","status":"in place","iso_ref":"A.5.19 Information security in supplier relationships"},{"id":"C-002","description":"Signed business associate agreement (a contract requiring the vendor to protect patient data) with 72-hour breach notice; signed with 7 of 9 subprocessors","type":"preventive","status":"partial","iso_ref":"A.5.20 Addressing information security within supplier agreements"},{"id":"C-003","description":"Annual reassessment plus continuous security-rating monitoring of subprocessors","type":"detective","status":"partial","iso_ref":"A.5.22 Monitoring, review and change management of supplier services"},{"id":"C-004","description":"Send subprocessors only the fields they need, with clinical detail removed","type":"preventive","status":"planned","iso_ref":"A.8.11 Data masking"}],"residual":{"likelihood":3,"impact":4,"rationale":"Contracts and due diligence reduce impact but cannot stop a vendor's own breach. Likelihood stays Possible until data minimisation is in place."},"treatment":{"analyst_recommendation":"Mitigate. Close the two missing agreements first, then cut the data shared with the reminder service.","decision":"mitigate","rationale":"Alderwick cannot avoid using subprocessors. It can shrink what they hold and share the financial loss through cyber insurance, which the owner will confirm covers vendor breaches.","actions":[{"action":"Sign business associate agreements with the 2 remaining subprocessors","owner":"Marcus Delgado","due":"2026-12-18","status":"in progress"},{"action":"Remove clinical details from appointment-reminder messages","owner":"Hannah Okafor","due":"2027-01-22","status":"planned"},{"action":"Confirm cyber insurance covers subprocessor breaches","owner":"Marcus Delgado","due":"2027-01-29","status":"planned"}]},"acceptance":null,"status":"In treatment","regulatory_drivers":["HIPAA Security Rule: business associate contracts (45 CFR 164.308(b)(1))"],"last_reviewed":"2026-11-10","next_review":"2027-02-10","history":[{"date":"2026-11-10","who":"Dara","summary":"Initial assessment"}]},{"id":"R-003","title":"AI documentation assistant leaks patient data","category":"AI","statement":{"cause":"The AI note-drafting assistant sends dictation and chart text to an external large language model service","event":"Patient data is kept, reused for model training, or exposed through a crafted prompt","consequence":"Unauthorised disclosure of patient data, hospitals switch the feature off, and regulators take notice"},"assets":["AI note-drafting assistant","Prompt and response logs"],"owner":{"name":"Hannah Okafor","title":"Chief Product Officer"},"analyst":"Dara","inherent":{"likelihood":4,"impact":4,"rationale":"The assistant handles free-text patient detail all day, and prompt-based attacks are widely known. Exposure could reach thousands of records."},"controls":[{"id":"C-001","description":"Contract with the model provider: no retention, no training on customer data, business associate agreement signed","type":"preventive","status":"in place","iso_ref":"A.5.23 Information security for use of cloud services"},{"id":"C-002","description":"Automatic removal of names, dates of birth and record numbers before text leaves Alderwick; covers 3 of 4 request paths","type":"preventive","status":"partial","iso_ref":"A.8.12 Data leakage prevention"},{"id":"C-003","description":"Prompt logs restricted to security staff and deleted after 30 days","type":"preventive","status":"in place","iso_ref":"A.8.10 Information deletion"},{"id":"C-004","description":"Adversarial testing of the assistant for prompt-injection attacks before each major release","type":"detective","status":"planned","iso_ref":"A.8.29 Security testing in development and acceptance"}],"residual":{"likelihood":3,"impact":3,"rationale":"Contract terms, partial redaction and short log retention reduce both likelihood and impact. A clinician must also review and sign every drafted note, which limits harm from wrong output."},"treatment":{"analyst_recommendation":"Mitigate. Do not onboard new hospitals to the assistant until redaction covers all four request paths.","decision":"mitigate","rationale":"The owner agreed to finish redaction before expanding but wants current customers to keep the feature, because they have the contract protections in place.","actions":[{"action":"Extend automatic redaction to the fourth request path","owner":"Hannah Okafor","due":"2027-01-15","status":"in progress"},{"action":"Run the first prompt-injection test round and fix the findings","owner":"Priya Raman","due":"2027-02-12","status":"planned"}]},"acceptance":null,"status":"In treatment","regulatory_drivers":["HIPAA Privacy Rule: minimum necessary standard (45 CFR 164.502(b))","HIPAA Security Rule: transmission security (45 CFR 164.312(e)(1))"],"last_reviewed":"2026-11-10","next_review":"2027-05-10","history":[{"date":"2026-11-10","who":"Dara","summary":"Initial assessment"}]},{"id":"R-004","title":"Ransomware locks hospitals out of the system","category":"Resilience","statement":{"cause":"Criminal groups target healthcare suppliers because outages pressure victims to pay, and one stolen login or exposed remote-access service can be enough to get in","event":"Ransomware encrypts production systems and tries to destroy backups","consequence":"Hospitals lose chart access for days, staff fall back to paper, patient safety is at risk, and stolen data is used for extortion"},"assets":["Production application and database","Backups","Build servers"],"owner":{"name":"Tomas Lindqvist","title":"VP Infrastructure and Reliability"},"analyst":"Dara","inherent":{"likelihood":4,"impact":5,"rationale":"Healthcare is a leading ransomware target, and more than 3 days of downtime could put patients at risk across many hospitals."},"controls":[{"id":"C-001","description":"Phishing-resistant multi-factor authentication for all staff and administrator access","type":"preventive","status":"in place","iso_ref":"A.8.5 Secure authentication"},{"id":"C-002","description":"Immutable offsite backups (cannot be altered or deleted), with a restore test every quarter","type":"corrective","status":"in place","iso_ref":"A.8.13 Information backup"},{"id":"C-003","description":"Endpoint detection and response with 24/7 monitoring; covers laptops but not yet all build servers","type":"detective","status":"partial","iso_ref":"A.8.7 Protection against malware"},{"id":"C-004","description":"Read-only downtime mode so hospitals can view recent patient charts during an outage","type":"corrective","status":"planned","iso_ref":"A.5.30 ICT readiness for business continuity"}],"residual":{"likelihood":3,"impact":4,"rationale":"Strong sign-in controls and immutable backups lower both likelihood and recovery time. Until downtime mode exists, a long outage would still disrupt care, so the risk stays High."},"treatment":{"analyst_recommendation":"Mitigate. Build downtime mode first, because it cuts patient-safety impact more than any other open action.","decision":"mitigate","rationale":"The owner accepted the priority order. Cyber insurance is kept as a secondary way to share financial loss.","actions":[{"action":"Extend endpoint detection to the remaining build servers","owner":"Tomas Lindqvist","due":"2026-12-18","status":"in progress"},{"action":"Restore the production database from immutable backup in a full exercise","owner":"Tomas Lindqvist","due":"2027-01-29","status":"planned"},{"action":"Release downtime mode to two pilot hospitals","owner":"Tomas Lindqvist","due":"2027-03-31","status":"planned"}]},"acceptance":null,"status":"In treatment","regulatory_drivers":["HIPAA Security Rule: contingency plan (45 CFR 164.308(a)(7))"],"last_reviewed":"2026-11-10","next_review":"2027-02-10","history":[{"date":"2026-11-10","who":"Dara","summary":"Initial assessment"}]},{"id":"R-005","title":"Privileged access reviews lapse","category":"Compliance","statement":{"cause":"The quarterly review of who has administrator access to production runs on a manual spreadsheet, and the reviewer role changed hands so the Q3 2026 review was missed","event":"People who have left or changed roles keep powerful access unnoticed, and an auditor records a nonconformity (a failure to meet the standard) against ISO 27001","consequence":"Certification renewal is delayed and the chance of misuse of patient data access rises"},"assets":["Production administrator accounts","ISO 27001 certification"],"owner":{"name":"Grace Whitfield","title":"Director of IT Operations"},"analyst":"Dara","inherent":{"likelihood":4,"impact":3,"rationale":"A manual process with one reviewer is likely to slip again. Impact is a moderate audit finding with some chance of access misuse."},"controls":[{"id":"C-001","description":"Monthly automated report of administrator accounts, including any with no login in 30 days, reviewed and signed by IT Operations","type":"detective","status":"in place","iso_ref":"A.8.2 Privileged access rights"},{"id":"C-002","description":"Joiner, mover and leaver checklist linked to the HR system","type":"preventive","status":"partial","iso_ref":"A.5.18 Access rights"},{"id":"C-003","description":"Identity governance tool that runs access reviews automatically","type":"preventive","status":"planned","iso_ref":"A.5.18 Access rights"}],"residual":{"likelihood":3,"impact":2,"rationale":"The monthly report catches unused administrator accounts within 30 days, which limits both exposure and how serious an auditor would judge the gap."},"treatment":{"analyst_recommendation":"Mitigate now. Finish the overdue review within two weeks and select tooling this quarter.","decision":"accept","rationale":"Tool selection and rollout cannot finish sooner than February. The owner and CISO accepted the interim risk for 90 days because the monthly report covers the gap. The analyst agrees only while the conditions below are met.","actions":[{"action":"Complete the overdue Q3 2026 privileged access review","owner":"Grace Whitfield","due":"2026-12-04","status":"in progress"},{"action":"Select the identity governance tool","owner":"Grace Whitfield","due":"2027-01-29","status":"planned"}]},"acceptance":{"approved_by":"Dr. Elena Voss, CISO","approved_on":"2026-11-20","expires_on":"2027-02-18","conditions":"Monthly administrator report is reviewed and signed. The Q3 review is complete by 4 Dec 2026. The acceptance lapses automatically if either condition is missed."},"status":"Accepted","regulatory_drivers":["ISO 27001:2022 certification maintenance"],"last_reviewed":"2026-11-20","next_review":"2027-02-04","history":[{"date":"2026-11-10","who":"Dara","summary":"Initial assessment"},{"date":"2026-11-20","who":"Dr. Elena Voss","summary":"Risk accepted for 90 days with conditions"}]}]}</script>
+  <script>(function () {
+'use strict';
+// ---- src/scoring.js
+// Scoring and validation rules for the Alderwick risk register.
+//
+// This module is deliberately plain: no DOM, no browser storage, no network.
+// Every screen uses these same functions, and tests can run them directly.
+// Rules come from the MVP specification, sections 3 (scoring) and 5 (validation).
+
+const BANDS = Object.freeze([
+  Object.freeze({ name: 'Low', min: 1, max: 4 }),
+  Object.freeze({ name: 'Medium', min: 5, max: 9 }),
+  Object.freeze({ name: 'High', min: 10, max: 16 }),
+  Object.freeze({ name: 'Critical', min: 17, max: 25 }),
+]);
+
+// Plain-language names for each level (MVP specification, section 3).
+const LIKELIHOOD_LABELS = Object.freeze(['Rare', 'Unlikely', 'Possible', 'Likely', 'Almost certain']);
+const IMPACT_LABELS = Object.freeze(['Negligible', 'Minor', 'Moderate', 'Major', 'Severe']);
+
+const CATEGORIES = Object.freeze(['Cloud', 'Third party', 'AI', 'Resilience', 'Compliance']);
+const DECISIONS = Object.freeze(['mitigate', 'accept', 'transfer', 'avoid']);
+const STATUSES = Object.freeze(['Open', 'In treatment', 'Accepted', 'Closed']);
+const CONTROL_TYPES = Object.freeze(['preventive', 'detective', 'corrective']);
+const CONTROL_STATUSES = Object.freeze(['in place', 'partial', 'planned']);
+
+const MAX_TITLE = 80;
+const MAX_STATEMENT_PART = 240;
+const MAX_ACCEPTANCE_MONTHS = 12;
+
+// ---------------------------------------------------------------------------
+// Scoring
+// ---------------------------------------------------------------------------
+
+/** True when value is a whole number from 1 to 5. */
+function isLevel(value) {
+  return Number.isInteger(value) && value >= 1 && value <= 5;
+}
+
+/** Score = likelihood x impact. Always calculated, never typed in. */
+function calculateScore(likelihood, impact) {
+  if (!isLevel(likelihood)) {
+    throw new RangeError(`Likelihood must be a whole number from 1 to 5 (received ${String(likelihood)}).`);
+  }
+  if (!isLevel(impact)) {
+    throw new RangeError(`Impact must be a whole number from 1 to 5 (received ${String(impact)}).`);
+  }
+  return likelihood * impact;
+}
+
+/** Band name for a score from 1 to 25: Low, Medium, High or Critical. */
+function getBand(score) {
+  if (!Number.isInteger(score) || score < 1 || score > 25) {
+    throw new RangeError(`Score must be a whole number from 1 to 25 (received ${String(score)}).`);
+  }
+  return BANDS.find((band) => score >= band.min && score <= band.max).name;
+}
+
+/** Likelihood and impact in, score and band out. */
+function assess(likelihood, impact) {
+  const score = calculateScore(likelihood, impact);
+  return { likelihood, impact, score, band: getBand(score) };
+}
+
+// ---------------------------------------------------------------------------
+// Dates (plain YYYY-MM-DD text; no time zones involved)
+// ---------------------------------------------------------------------------
+
+/** True for a real calendar date written as YYYY-MM-DD. */
+function isIsoDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [y, m, d] = value.split('-').map(Number);
+  const check = new Date(Date.UTC(y, m - 1, d));
+  return check.getUTCFullYear() === y && check.getUTCMonth() === m - 1 && check.getUTCDate() === d;
+}
+
+/** Add whole months to a YYYY-MM-DD date, clamping to month end (29 Feb + 12 months = 28 Feb). */
+function addMonths(value, months) {
+  const [y, m, d] = value.split('-').map(Number);
+  const total = y * 12 + (m - 1) + months;
+  const newYear = Math.floor(total / 12);
+  const newMonth = (total % 12) + 1;
+  const daysInMonth = new Date(Date.UTC(newYear, newMonth, 0)).getUTCDate();
+  const newDay = Math.min(d, daysInMonth);
+  return `${String(newYear).padStart(4, '0')}-${String(newMonth).padStart(2, '0')}-${String(newDay).padStart(2, '0')}`;
+}
+
+// ---------------------------------------------------------------------------
+// Validation
+// ---------------------------------------------------------------------------
+
+const isBlank = (value) => typeof value !== 'string' || value.trim() === '';
+const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
+const oneOf = (list) => list.map((item) => `"${item}"`).join(', ');
+
+/**
+ * Check one risk against the MVP validation rules.
+ * Returns a list of { field, message }. An empty list means the risk is valid.
+ * Each message names the field and says how to fix the problem.
+ */
+function validateRisk(risk) {
+  const errors = [];
+  const add = (field, label, problem, fix) => {
+    errors.push({ field, message: `${label}: ${problem} ${fix}` });
+  };
+
+  if (!isObject(risk)) {
+    add('risk', 'Risk', 'no risk details were provided.', 'Fill in the form and try again.');
+    return errors;
+  }
+
+  const requireText = (value, field, label, max) => {
+    if (isBlank(value)) {
+      add(field, label, 'this field is empty.', 'Enter a value.');
+      return;
+    }
+    if (max && value.trim().length > max) {
+      add(field, label, `it is ${value.trim().length} characters long, and the limit is ${max}.`, `Shorten it to ${max} characters or fewer.`);
+    }
+  };
+
+  // Rule 1: required fields
+  if (isBlank(risk.id)) {
+    add('id', 'ID', 'this field is empty.', 'Enter an ID in the form R-001.');
+  } else if (!/^R-\d{3}$/.test(risk.id)) {
+    add('id', 'ID', `"${risk.id}" is not in the right format.`, 'Use R- followed by three digits, such as R-001.');
+  }
+  requireText(risk.title, 'title', 'Title', MAX_TITLE);
+  if (isBlank(risk.category)) {
+    add('category', 'Category', 'this field is empty.', `Choose one of ${oneOf(CATEGORIES)}.`);
+  } else if (!CATEGORIES.includes(risk.category)) {
+    add('category', 'Category', `"${risk.category}" is not a known category.`, `Choose one of ${oneOf(CATEGORIES)}.`);
+  }
+
+  const statement = isObject(risk.statement) ? risk.statement : {};
+  requireText(statement.cause, 'statement.cause', 'Cause', MAX_STATEMENT_PART);
+  requireText(statement.event, 'statement.event', 'Event', MAX_STATEMENT_PART);
+  requireText(statement.consequence, 'statement.consequence', 'Consequence', MAX_STATEMENT_PART);
+
+  const owner = isObject(risk.owner) ? risk.owner : {};
+  requireText(owner.name, 'owner.name', 'Owner name');
+  requireText(owner.title, 'owner.title', 'Owner title');
+  requireText(risk.analyst, 'analyst', 'Analyst');
+
+  // Rule 2: likelihood and impact are whole numbers from 1 to 5
+  const inherent = isObject(risk.inherent) ? risk.inherent : {};
+  const residual = isObject(risk.residual) ? risk.residual : {};
+  const levelFields = [
+    [inherent.likelihood, 'inherent.likelihood', 'Inherent likelihood'],
+    [inherent.impact, 'inherent.impact', 'Inherent impact'],
+    [residual.likelihood, 'residual.likelihood', 'Residual likelihood'],
+    [residual.impact, 'residual.impact', 'Residual impact'],
+  ];
+  for (const [value, field, label] of levelFields) {
+    if (!isLevel(value)) {
+      add(field, label, `${value === undefined || value === null || value === '' ? 'no value was entered' : `"${String(value)}" is not a valid level`}.`, 'Enter a whole number from 1 to 5.');
+    }
+  }
+  requireText(inherent.rationale, 'inherent.rationale', 'Inherent rationale');
+  requireText(residual.rationale, 'residual.rationale', 'Residual rationale');
+
+  // Rule 3: residual cannot be higher than inherent
+  if (isLevel(inherent.likelihood) && isLevel(residual.likelihood) && residual.likelihood > inherent.likelihood) {
+    add(
+      'residual.likelihood',
+      'Residual likelihood',
+      `it is ${residual.likelihood}, which is higher than the inherent likelihood of ${inherent.likelihood}. Controls cannot make a risk more likely.`,
+      `Lower it to ${inherent.likelihood} or less, or raise the inherent likelihood and explain why in its rationale.`,
+    );
+  }
+  if (isLevel(inherent.impact) && isLevel(residual.impact) && residual.impact > inherent.impact) {
+    add(
+      'residual.impact',
+      'Residual impact',
+      `it is ${residual.impact}, which is higher than the inherent impact of ${inherent.impact}. Controls cannot make the worst case worse.`,
+      `Lower it to ${inherent.impact} or less, or raise the inherent impact and explain why in its rationale.`,
+    );
+  }
+
+  // Controls: at least one, each complete
+  if (!Array.isArray(risk.controls) || risk.controls.length === 0) {
+    add('controls', 'Controls', 'no controls are listed.', 'Add at least one control and map it to an ISO 27001 reference.');
+  } else {
+    risk.controls.forEach((control, index) => {
+      const n = index + 1;
+      const c = isObject(control) ? control : {};
+      if (isBlank(c.id)) add(`controls[${index}].id`, `Control ${n} ID`, 'this field is empty.', 'Enter an ID such as C-001.');
+      if (isBlank(c.description)) add(`controls[${index}].description`, `Control ${n} description`, 'this field is empty.', 'Describe the safeguard in plain words.');
+      if (!CONTROL_TYPES.includes(c.type)) add(`controls[${index}].type`, `Control ${n} type`, 'it is missing or not recognised.', `Choose one of ${oneOf(CONTROL_TYPES)}.`);
+      if (!CONTROL_STATUSES.includes(c.status)) add(`controls[${index}].status`, `Control ${n} status`, 'it is missing or not recognised.', `Choose one of ${oneOf(CONTROL_STATUSES)}.`);
+      if (isBlank(c.iso_ref)) add(`controls[${index}].iso_ref`, `Control ${n} ISO reference`, 'this field is empty.', 'Enter the ISO 27001 Annex A control, such as "A.8.9 Configuration management".');
+    });
+  }
+
+  // Treatment
+  const treatment = isObject(risk.treatment) ? risk.treatment : {};
+  requireText(treatment.analyst_recommendation, 'treatment.analyst_recommendation', 'Analyst recommendation');
+  requireText(treatment.rationale, 'treatment.rationale', 'Treatment rationale');
+  if (isBlank(treatment.decision)) {
+    add('treatment.decision', 'Decision', 'this field is empty.', `Choose one of ${oneOf(DECISIONS)}.`);
+  } else if (!DECISIONS.includes(treatment.decision)) {
+    add('treatment.decision', 'Decision', `"${treatment.decision}" is not a known decision.`, `Choose one of ${oneOf(DECISIONS)}.`);
+  }
+
+  // Status
+  if (isBlank(risk.status)) {
+    add('status', 'Status', 'this field is empty.', `Choose one of ${oneOf(STATUSES)}.`);
+  } else if (!STATUSES.includes(risk.status)) {
+    add('status', 'Status', `"${risk.status}" is not a known status.`, `Choose one of ${oneOf(STATUSES)}.`);
+  } else if (DECISIONS.includes(treatment.decision)) {
+    if (treatment.decision === 'accept' && risk.status !== 'Accepted' && risk.status !== 'Closed') {
+      add('status', 'Status', `the decision is Accept but the status is "${risk.status}".`, 'Set the status to Accepted.');
+    }
+    if (treatment.decision !== 'accept' && risk.status === 'Accepted') {
+      add('status', 'Status', `the status is Accepted but the decision is "${treatment.decision}".`, 'Change the decision to Accept, or set the status to Open or In treatment.');
+    }
+  }
+
+  // Rule 4: High and Critical residual risks cannot be accepted
+  if (treatment.decision === 'accept' && isLevel(residual.likelihood) && isLevel(residual.impact)) {
+    const { score, band } = assess(residual.likelihood, residual.impact);
+    if (band === 'High' || band === 'Critical') {
+      add(
+        'treatment.decision',
+        'Decision',
+        `High and Critical risks cannot be accepted, and this residual score is ${score} (${band}).`,
+        'Choose Mitigate, Transfer or Avoid, or lower the residual score if the controls justify it.',
+      );
+    }
+  }
+
+  // Rule 5: Accept needs an approver, an approval date and an expiry within 12 months
+  if (treatment.decision === 'accept') {
+    const acceptance = isObject(risk.acceptance) ? risk.acceptance : null;
+    if (!acceptance) {
+      add('acceptance.approved_by', 'Approved by', 'this field is empty.', 'Enter the name and title of the person who approved the acceptance.');
+      add('acceptance.approved_on', 'Approved on', 'this field is empty.', 'Enter the approval date as YYYY-MM-DD.');
+      add('acceptance.expires_on', 'Expires on', 'this field is empty.', 'Enter an expiry date as YYYY-MM-DD, no more than 12 months after approval.');
+    } else {
+      if (isBlank(acceptance.approved_by)) {
+        add('acceptance.approved_by', 'Approved by', 'this field is empty.', 'Enter the name and title of the person who approved the acceptance.');
+      }
+      const approvedOk = isIsoDate(acceptance.approved_on);
+      const expiresOk = isIsoDate(acceptance.expires_on);
+      if (!approvedOk) {
+        add('acceptance.approved_on', 'Approved on', isBlank(acceptance.approved_on) ? 'this field is empty.' : `"${acceptance.approved_on}" is not a valid date.`, 'Enter the approval date as YYYY-MM-DD.');
+      }
+      if (!expiresOk) {
+        add('acceptance.expires_on', 'Expires on', isBlank(acceptance.expires_on) ? 'this field is empty.' : `"${acceptance.expires_on}" is not a valid date.`, 'Enter an expiry date as YYYY-MM-DD, no more than 12 months after approval.');
+      }
+      if (approvedOk && expiresOk) {
+        const latest = addMonths(acceptance.approved_on, MAX_ACCEPTANCE_MONTHS);
+        if (acceptance.expires_on <= acceptance.approved_on) {
+          add('acceptance.expires_on', 'Expires on', `${acceptance.expires_on} is not after the approval date of ${acceptance.approved_on}.`, 'Choose a later expiry date.');
+        } else if (acceptance.expires_on > latest) {
+          add('acceptance.expires_on', 'Expires on', `${acceptance.expires_on} is more than 12 months after approval; the latest allowed is ${latest}.`, `Choose ${latest} or an earlier date.`);
+        }
+      }
+    }
+  }
+
+  // Rule 6: Mitigate or Transfer needs at least one action with an owner and a due date
+  if (treatment.decision === 'mitigate' || treatment.decision === 'transfer') {
+    const actions = Array.isArray(treatment.actions) ? treatment.actions : [];
+    if (actions.length === 0) {
+      add('treatment.actions', 'Actions', `a decision of ${treatment.decision === 'mitigate' ? 'Mitigate' : 'Transfer'} needs at least one action.`, 'Add an action with an owner and a due date.');
+    } else {
+      actions.forEach((item, index) => {
+        const n = index + 1;
+        const a = isObject(item) ? item : {};
+        if (isBlank(a.action)) add(`treatment.actions[${index}].action`, `Action ${n}`, 'the description is empty.', 'Describe what will be done.');
+        if (isBlank(a.owner)) add(`treatment.actions[${index}].owner`, `Action ${n} owner`, 'this field is empty.', 'Name the person responsible.');
+        if (!isIsoDate(a.due)) {
+          add(`treatment.actions[${index}].due`, `Action ${n} due date`, isBlank(a.due) ? 'this field is empty.' : `"${a.due}" is not a valid date.`, 'Enter a due date as YYYY-MM-DD.');
+        }
+      });
+    }
+  }
+
+  // Rule 7: review dates are real dates and the next review comes after the last
+  const lastOk = isIsoDate(risk.last_reviewed);
+  const nextOk = isIsoDate(risk.next_review);
+  if (!lastOk) {
+    add('last_reviewed', 'Last reviewed', isBlank(risk.last_reviewed) ? 'this field is empty.' : `"${risk.last_reviewed}" is not a valid date.`, 'Enter a date as YYYY-MM-DD.');
+  }
+  if (!nextOk) {
+    add('next_review', 'Next review', isBlank(risk.next_review) ? 'this field is empty.' : `"${risk.next_review}" is not a valid date.`, 'Enter a date as YYYY-MM-DD.');
+  }
+  if (lastOk && nextOk && risk.next_review <= risk.last_reviewed) {
+    add('next_review', 'Next review', `${risk.next_review} is not after the last review on ${risk.last_reviewed}.`, 'Choose a later date.');
+  }
+
+  return errors;
+}
+
+/**
+ * Check a whole register: every risk, plus unique IDs.
+ * Returns a list of { riskId, field, message }.
+ */
+function validateRegister(risks) {
+  if (!Array.isArray(risks)) {
+    return [{ riskId: null, field: 'risks', message: 'Register: the data is not a list of risks. Provide an array of risks.' }];
+  }
+  const results = [];
+  const seen = new Set();
+  for (const risk of risks) {
+    const riskId = isObject(risk) && typeof risk.id === 'string' ? risk.id : null;
+    if (riskId !== null) {
+      if (seen.has(riskId)) {
+        results.push({ riskId, field: 'id', message: `ID: ${riskId} is used more than once. Give each risk its own ID.` });
+      }
+      seen.add(riskId);
+    }
+    for (const error of validateRisk(risk)) {
+      results.push({ riskId, ...error });
+    }
+  }
+  return results;
+}
+
+// ---- src/register-model.js
+// Data shaping and sorting for the register table.
+// Pure functions: no DOM, so tests can run them directly.
+
+
+const COLUMNS = Object.freeze([
+  Object.freeze({ key: 'id', label: 'ID', firstDirection: 'asc' }),
+  Object.freeze({ key: 'title', label: 'Risk', firstDirection: 'asc' }),
+  Object.freeze({ key: 'category', label: 'Category', firstDirection: 'asc' }),
+  Object.freeze({ key: 'owner', label: 'Owner', firstDirection: 'asc' }),
+  Object.freeze({ key: 'inherent', label: 'Inherent score', firstDirection: 'desc' }),
+  Object.freeze({ key: 'residual', label: 'Residual score', firstDirection: 'desc' }),
+  Object.freeze({ key: 'treatment', label: 'Treatment', firstDirection: 'asc' }),
+  Object.freeze({ key: 'status', label: 'Status', firstDirection: 'asc' }),
+  Object.freeze({ key: 'next_review', label: 'Next review', firstDirection: 'asc' }),
+]);
+
+/** Default order: residual score, highest first (ties broken by inherent score, then ID). */
+const DEFAULT_SORT = Object.freeze({ key: 'residual', direction: 'desc' });
+
+const DECISION_LABELS = Object.freeze({
+  mitigate: 'Mitigate',
+  accept: 'Accept',
+  transfer: 'Transfer',
+  avoid: 'Avoid',
+});
+
+/** "mitigate" becomes "Mitigate". */
+function decisionLabel(decision) {
+  return DECISION_LABELS[decision] ?? decision;
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** "2027-05-10" becomes "10 May 2027", read from the text so no time zone is involved. */
+function formatDate(iso) {
+  const [year, month, day] = iso.split('-').map(Number);
+  return `${day} ${MONTHS.at(month - 1)} ${year}`;
+}
+
+/** One flat row per risk, with the scores calculated (never read from the data). */
+function toRows(risks) {
+  return risks.map((risk) => ({
+    id: risk.id,
+    title: risk.title,
+    category: risk.category,
+    owner: { name: risk.owner.name, title: risk.owner.title },
+    inherent: assess(risk.inherent.likelihood, risk.inherent.impact),
+    residual: assess(risk.residual.likelihood, risk.residual.impact),
+    treatment: decisionLabel(risk.treatment.decision),
+    status: risk.status,
+    next_review: risk.next_review,
+  }));
+}
+
+const compareText = (a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' });
+
+// Tie-breakers always run in the default order: residual high to low,
+// inherent high to low, then ID.
+function compareDefault(a, b) {
+  return b.residual.score - a.residual.score || b.inherent.score - a.inherent.score || compareText(a.id, b.id);
+}
+
+function comparePrimary(key, a, b) {
+  switch (key) {
+    case 'owner':
+      return compareText(a.owner.name, b.owner.name);
+    case 'inherent':
+    case 'residual':
+      return a[key].score - b[key].score;
+    case 'next_review':
+      return a.next_review < b.next_review ? -1 : a.next_review > b.next_review ? 1 : 0;
+    default:
+      return compareText(String(a[key]), String(b[key]));
+  }
+}
+
+/** Returns a new, sorted array. The input is not changed. */
+function sortRows(rows, key, direction) {
+  const sign = direction === 'desc' ? -1 : 1;
+  return [...rows].sort((a, b) => sign * comparePrimary(key, a, b) || compareDefault(a, b));
+}
+
+/** What a click on a column header does: same column flips direction, a new column starts at its natural direction. */
+function nextSort(current, key) {
+  if (current.key === key) {
+    return { key, direction: current.direction === 'asc' ? 'desc' : 'asc' };
+  }
+  const column = COLUMNS.find((c) => c.key === key);
+  return { key, direction: column ? column.firstDirection : 'asc' };
+}
+
+function columnLabel(key) {
+  const column = COLUMNS.find((c) => c.key === key);
+  return column ? column.label : key;
+}
+
+// ---- src/detail-model.js
+// Small helpers for the risk detail page. Pure functions: no DOM.
+
+const ID_PATTERN = /^R-\d{3}$/;
+
+/** Find a risk by ID. Anything that is not a well-formed ID, or has no match, returns null. */
+function findRisk(risks, id) {
+  if (typeof id !== 'string' || !ID_PATTERN.test(id)) return null;
+  return risks.find((risk) => risk.id === id) ?? null;
+}
+
+/** "in progress" becomes "In progress". */
+function capitalize(text) {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** "4 controls: 3 in place, 1 partial" */
+function controlSummary(controls) {
+  const counts = {};
+  for (const control of controls) counts[control.status] = (counts[control.status] ?? 0) + 1;
+  const parts = ['in place', 'partial', 'planned'].filter((status) => counts[status]).map((status) => `${counts[status]} ${status}`);
+  return `${controls.length} ${controls.length === 1 ? 'control' : 'controls'}: ${parts.join(', ')}`;
+}
+
+/** Newest entry first. Entries on the same date keep their original order. */
+function newestFirst(history) {
+  return [...history].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+}
+
+/** Every page gets its own title, so screen reader users know where they are. */
+function detailTitle(risk) {
+  return `${risk.id}: ${risk.title} | Alderwick Chart`;
+}
+
+const NOT_FOUND_TITLE = 'Risk not found | Alderwick Chart';
+
+// ---- src/dashboard-model.js
+// Figures for the summary dashboard, the heat map and the register filters.
+// Pure functions: no DOM and no clock. "Today" is always the as-of date in the
+// data, so the same data always gives the same page.
+
+
+const BAND_NAMES = Object.freeze(BANDS.map((band) => band.name));
+
+const KIND_ORDER = ['Action due', 'Acceptance expires', 'Review due'];
+
+// ---------------------------------------------------------------------------
+// Dates
+// ---------------------------------------------------------------------------
+
+/** Whole days from one YYYY-MM-DD date to another (negative when the second is earlier). */
+function daysBetween(fromIso, toIso) {
+  const [fy, fm, fd] = fromIso.split('-').map(Number);
+  const [ty, tm, td] = toIso.split('-').map(Number);
+  return Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / 86400000);
+}
+
+/** 9 becomes "in 9 days"; -3 becomes "3 days overdue". */
+function formatDays(days) {
+  if (days === 0) return 'today';
+  if (days === 1) return 'tomorrow';
+  if (days === -1) return '1 day overdue';
+  return days > 0 ? `in ${days} days` : `${-days} days overdue`;
+}
+
+// ---------------------------------------------------------------------------
+// Summary figures
+// ---------------------------------------------------------------------------
+
+const scoreOf = (risk, view) => assess(risk[view].likelihood, risk[view].impact);
+
+/** How many risks sit in each band, for the "inherent" or "residual" view. */
+function bandCounts(risks, view) {
+  const counts = Object.fromEntries(BAND_NAMES.map((name) => [name, 0]));
+  for (const risk of risks) counts[scoreOf(risk, view).band] += 1;
+  return counts;
+}
+
+function scoreSum(risks, view) {
+  return risks.reduce((sum, risk) => sum + scoreOf(risk, view).score, 0);
+}
+
+/** Average score to one decimal place. */
+function averageScore(risks, view) {
+  if (risks.length === 0) return 0;
+  return Math.round((scoreSum(risks, view) / risks.length) * 10) / 10;
+}
+
+/** How much lower the residual scores are than the inherent ones, in whole percent. */
+function reductionPercent(risks) {
+  const inherent = scoreSum(risks, 'inherent');
+  if (inherent === 0) return 0;
+  return Math.round((1 - scoreSum(risks, 'residual') / inherent) * 100);
+}
+
+function controlTotals(risks) {
+  const totals = { total: 0, 'in place': 0, partial: 0, planned: 0 };
+  for (const risk of risks) {
+    for (const control of risk.controls) {
+      totals.total += 1;
+      if (control.status in totals) totals[control.status] += 1;
+    }
+  }
+  return totals;
+}
+
+function decisionCounts(risks) {
+  const counts = { mitigate: 0, accept: 0, transfer: 0, avoid: 0 };
+  for (const risk of risks) counts[risk.treatment.decision] += 1;
+  return counts;
+}
+
+/** Open actions (anything not done), how many are overdue, and the next one due. */
+function actionStats(risks, asOf) {
+  const open = [];
+  let total = 0;
+  for (const risk of risks) {
+    for (const action of risk.treatment.actions ?? []) {
+      total += 1;
+      if (action.status !== 'done') open.push({ date: action.due, riskId: risk.id, action: action.action });
+    }
+  }
+  open.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.riskId < b.riskId ? -1 : a.riskId > b.riskId ? 1 : 0));
+  return {
+    total,
+    open: open.length,
+    overdue: open.filter((item) => item.date < asOf).length,
+    next: open[0] ?? null,
+  };
+}
+
+/** Accepted risks, soonest expiry first. */
+function acceptances(risks, asOf) {
+  return risks
+    .filter((risk) => risk.acceptance)
+    .map((risk) => ({ riskId: risk.id, expires_on: risk.acceptance.expires_on, days: daysBetween(asOf, risk.acceptance.expires_on) }))
+    .sort((a, b) => a.days - b.days || (a.riskId < b.riskId ? -1 : 1));
+}
+
+/** The next dated things to deal with: actions, acceptance expiries and reviews. */
+function upcoming(risks, asOf, limit = 10) {
+  const items = [];
+  for (const risk of risks) {
+    for (const action of risk.treatment.actions ?? []) {
+      if (action.status === 'done') continue;
+      items.push({ date: action.due, kind: 'Action due', text: action.action, riskId: risk.id, riskTitle: risk.title, owner: action.owner });
+    }
+    if (risk.acceptance) {
+      items.push({
+        date: risk.acceptance.expires_on,
+        kind: 'Acceptance expires',
+        text: 'Risk acceptance ends. Renew it or finish the fix.',
+        riskId: risk.id,
+        riskTitle: risk.title,
+        owner: risk.owner.name,
+      });
+    }
+    items.push({ date: risk.next_review, kind: 'Review due', text: 'Scheduled risk review', riskId: risk.id, riskTitle: risk.title, owner: risk.owner.name });
+  }
+  items.sort(
+    (a, b) =>
+      (a.date < b.date ? -1 : a.date > b.date ? 1 : 0) ||
+      KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) ||
+      (a.riskId < b.riskId ? -1 : a.riskId > b.riskId ? 1 : 0),
+  );
+  return items.slice(0, limit).map((item) => ({ ...item, days: daysBetween(asOf, item.date) }));
+}
+
+/** Everything the summary tiles and charts need, in one object. */
+function summarize(risks, asOf) {
+  return {
+    total: risks.length,
+    decisions: decisionCounts(risks),
+    inherentBands: bandCounts(risks, 'inherent'),
+    residualBands: bandCounts(risks, 'residual'),
+    avgInherent: averageScore(risks, 'inherent'),
+    avgResidual: averageScore(risks, 'residual'),
+    reductionPct: reductionPercent(risks),
+    controls: controlTotals(risks),
+    actions: actionStats(risks, asOf),
+    acceptances: acceptances(risks, asOf),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Heat map
+// ---------------------------------------------------------------------------
+
+/**
+ * The 5x5 grid, top row = likelihood 5, left column = impact 1.
+ * Each cell has its score, band and the sorted IDs of the risks inside it.
+ */
+function heatGrid(risks, view) {
+  const rows = [];
+  for (let likelihood = 5; likelihood >= 1; likelihood -= 1) {
+    const row = [];
+    for (let impact = 1; impact <= 5; impact += 1) {
+      const { score, band } = assess(likelihood, impact);
+      const ids = risks
+        .filter((risk) => risk[view].likelihood === likelihood && risk[view].impact === impact)
+        .map((risk) => risk.id)
+        .sort();
+      row.push({ likelihood, impact, score, band, ids });
+    }
+    rows.push(row);
+  }
+  return rows;
+}
+
+/** The same information as the grid, as plain rows: highest score first, then ID. */
+function heatTableRows(risks, view) {
+  return risks
+    .map((risk) => ({ id: risk.id, title: risk.title, ...scoreOf(risk, view) }))
+    .sort((a, b) => b.score - a.score || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+}
+
+// ---------------------------------------------------------------------------
+// Register filters
+// ---------------------------------------------------------------------------
+
+const NO_FILTERS = Object.freeze({ category: '', band: '', status: '', owner: '', cell: null });
+
+/** Keep the rows that match every active filter. Band means the residual band. */
+function filterRows(rows, filters) {
+  return rows.filter(
+    (row) =>
+      (!filters.category || row.category === filters.category) &&
+      (!filters.band || row.residual.band === filters.band) &&
+      (!filters.status || row.status === filters.status) &&
+      (!filters.owner || row.owner.name === filters.owner) &&
+      (!filters.cell || (row[filters.cell.view].likelihood === filters.cell.likelihood && row[filters.cell.view].impact === filters.cell.impact)),
+  );
+}
+
+function hasFilters(filters) {
+  return Boolean(filters.category || filters.band || filters.status || filters.owner || filters.cell);
+}
+
+/** Plain-language list of the filters that are on. */
+function filterSummary(filters) {
+  const parts = [];
+  if (filters.category) parts.push(`Category ${filters.category}`);
+  if (filters.band) parts.push(`Residual band ${filters.band}`);
+  if (filters.status) parts.push(`Status ${filters.status}`);
+  if (filters.owner) parts.push(`Owner ${filters.owner}`);
+  if (filters.cell) parts.push(`Heat map cell (${filters.cell.view}) likelihood ${filters.cell.likelihood}, impact ${filters.cell.impact}`);
+  return parts;
+}
+
+// ---- js/dom.js
+// Small helpers for building page content. Everything is set as plain text
+// (textContent), never as HTML, so a crafted value cannot run as a script.
+
+
+/** Create an element with optional class and plain text. */
+function el(doc, tag, className, text) {
+  const node = doc.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+/** "10 May 2027" inside a time element that also carries the machine-readable date. */
+function dateNode(doc, iso) {
+  const time = el(doc, 'time', '', formatDate(iso));
+  time.setAttribute('datetime', iso);
+  return time;
+}
+
+/** Score, band name (always written out) and the likelihood x impact behind it. */
+function scoreFragment(doc, assessment) {
+  const fragment = doc.createDocumentFragment();
+  fragment.append(
+    el(doc, 'span', 'score', String(assessment.score)),
+    ' ',
+    el(doc, 'span', `band band-${assessment.band.toLowerCase()}`, assessment.band),
+    ' ',
+    el(doc, 'span', 'factors', `(${assessment.likelihood} × ${assessment.impact})`),
+  );
+  return fragment;
+}
+
+// ---- js/render.js
+// Draws the register table. Everything shown on the page is set as plain text
+// (textContent), never as HTML, so a crafted value cannot run as a script.
+
+
+function scoreCell(doc, assessment) {
+  const cell = doc.createElement('td');
+  cell.append(scoreFragment(doc, assessment));
+  return cell;
+}
+
+// The title is a link to that risk's detail page. The ID is encoded, and the
+// link text is set as plain text. The standalone page passes its own link style.
+const defaultHref = (row) => `detail.html?id=${encodeURIComponent(row.id)}`;
+
+function titleCell(doc, row, hrefFor) {
+  const cell = el(doc, 'td', 'risk-title');
+  const link = el(doc, 'a', '', row.title);
+  link.setAttribute('href', hrefFor(row));
+  cell.append(link);
+  return cell;
+}
+
+function buildRow(doc, row, hrefFor = defaultHref) {
+  const tr = doc.createElement('tr');
+
+  const idCell = el(doc, 'th', 'row-id', row.id);
+  idCell.scope = 'row';
+  tr.append(idCell);
+
+  tr.append(titleCell(doc, row, hrefFor));
+  tr.append(el(doc, 'td', '', row.category));
+
+  const owner = doc.createElement('td');
+  owner.append(el(doc, 'span', 'owner-name', row.owner.name), el(doc, 'span', 'owner-title', row.owner.title));
+  tr.append(owner);
+
+  tr.append(scoreCell(doc, row.inherent));
+  tr.append(scoreCell(doc, row.residual));
+  tr.append(el(doc, 'td', '', row.treatment));
+  tr.append(el(doc, 'td', '', row.status));
+
+  const review = doc.createElement('td');
+  review.append(dateNode(doc, row.next_review));
+  tr.append(review);
+
+  return tr;
+}
+
+/**
+ * Fill the register table and wire up the sort buttons.
+ * The table header lives in index.html so it works before any script runs.
+ */
+function mountRegister(doc, risks) {
+  const table = doc.getElementById('register');
+  const body = table.tBodies[0];
+  const status = doc.getElementById('status');
+  const rows = toRows(risks);
+  let sort = { ...DEFAULT_SORT };
+
+  function updateHeaders() {
+    for (const th of table.querySelectorAll('th[data-key]')) {
+      const active = th.dataset.key === sort.key;
+      const word = sort.direction === 'asc' ? 'ascending' : 'descending';
+      th.setAttribute('aria-sort', active ? word : 'none');
+      th.querySelector('.sort-state').textContent = active ? `, sorted ${word}` : '';
+      th.querySelector('.sort-arrow').textContent = active ? (sort.direction === 'asc' ? '▲' : '▼') : '';
+    }
+  }
+
+  function draw() {
+    body.replaceChildren(...sortRows(rows, sort.key, sort.direction).map((row) => buildRow(doc, row)));
+    updateHeaders();
+  }
+
+  for (const button of table.querySelectorAll('th[data-key] button')) {
+    button.addEventListener('click', () => {
+      sort = nextSort(sort, button.closest('th').dataset.key);
+      draw();
+      // Announce the result without moving focus.
+      status.textContent = `Sorted by ${columnLabel(sort.key)}, ${sort.direction === 'asc' ? 'ascending' : 'descending'}.`;
+    });
+  }
+
+  draw();
+}
+
+// ---- js/detail-render.js
+// Draws the risk detail page. All content is set as plain text.
+
+
+function section(doc, id, title) {
+  const wrapper = doc.createElement('section');
+  wrapper.setAttribute('aria-labelledby', id);
+  const heading = el(doc, 'h2', '', title);
+  heading.id = id;
+  wrapper.append(heading);
+  return wrapper;
+}
+
+/** A list of term and value pairs. Values may be text or a node. */
+function facts(doc, pairs) {
+  const list = el(doc, 'dl', 'facts');
+  for (const [term, value] of pairs) {
+    list.append(el(doc, 'dt', '', term));
+    const description = doc.createElement('dd');
+    description.append(value);
+    list.append(description);
+  }
+  return list;
+}
+
+/** A table inside a keyboard-reachable scroll box, so the page itself never scrolls sideways. */
+function tableBlock(doc, label, headers, rows, { rowHeader = false } = {}) {
+  const wrap = el(doc, 'div', 'table-wrap');
+  wrap.setAttribute('role', 'region');
+  wrap.setAttribute('aria-label', label);
+  wrap.tabIndex = 0;
+
+  const table = el(doc, 'table', 'detail-table');
+  table.append(el(doc, 'caption', 'visually-hidden', label));
+
+  const headRow = doc.createElement('tr');
+  for (const header of headers) {
+    const th = el(doc, 'th', '', header);
+    th.scope = 'col';
+    headRow.append(th);
+  }
+  const head = doc.createElement('thead');
+  head.append(headRow);
+
+  const body = doc.createElement('tbody');
+  for (const row of rows) {
+    const tr = doc.createElement('tr');
+    row.forEach((value, index) => {
+      const cell = rowHeader && index === 0 ? el(doc, 'th') : el(doc, 'td');
+      if (rowHeader && index === 0) cell.scope = 'row';
+      cell.append(value);
+      tr.append(cell);
+    });
+    body.append(tr);
+  }
+  table.append(head, body);
+  wrap.append(table);
+  return wrap;
+}
+
+function scoreRow(doc, label, scoreSet) {
+  const a = assess(scoreSet.likelihood, scoreSet.impact);
+  return [
+    label,
+    `${a.likelihood} (${LIKELIHOOD_LABELS[a.likelihood - 1]})`,
+    `${a.impact} (${IMPACT_LABELS[a.impact - 1]})`,
+    scoreFragment(doc, a),
+    scoreSet.rationale,
+  ];
+}
+
+/** The sections of the detail page for one risk, as a list of elements. */
+function buildDetailContent(doc, risk) {
+  const parts = [];
+
+  // At a glance
+  const glance = section(doc, 'h-glance', 'At a glance');
+  glance.append(
+    facts(doc, [
+      ['Category', risk.category],
+      ['Owner', `${risk.owner.name}, ${risk.owner.title}`],
+      ['Analyst', risk.analyst],
+      ['Status', risk.status],
+      ['Decision', decisionLabel(risk.treatment.decision)],
+      ['Last reviewed', dateNode(doc, risk.last_reviewed)],
+      ['Next review', dateNode(doc, risk.next_review)],
+    ]),
+  );
+  parts.push(glance);
+
+  // What could go wrong
+  const story = section(doc, 'h-statement', 'What could go wrong');
+  story.append(
+    facts(doc, [
+      ['Cause', risk.statement.cause],
+      ['Event', risk.statement.event],
+      ['Consequence', risk.statement.consequence],
+    ]),
+  );
+  if (Array.isArray(risk.assets) && risk.assets.length > 0) {
+    story.append(el(doc, 'p', 'list-label', 'Assets at stake'));
+    const list = el(doc, 'ul');
+    for (const asset of risk.assets) list.append(el(doc, 'li', '', asset));
+    story.append(list);
+  }
+  parts.push(story);
+
+  // Scores
+  const scores = section(doc, 'h-scores', 'Risk scores');
+  scores.append(el(doc, 'p', 'note', 'Each score is likelihood × impact, from 1 (lowest) to 25 (highest). Inherent is the risk before safeguards; residual is what remains after the controls below.'));
+  scores.append(
+    tableBlock(
+      doc,
+      'Inherent and residual risk scores',
+      ['Score type', 'Likelihood', 'Impact', 'Score', 'Why'],
+      [scoreRow(doc, 'Inherent', risk.inherent), scoreRow(doc, 'Residual', risk.residual)],
+      { rowHeader: true },
+    ),
+  );
+  parts.push(scores);
+
+  // Controls
+  const controls = section(doc, 'h-controls', 'Controls');
+  controls.append(el(doc, 'p', 'note', `${controlSummary(risk.controls)}. ISO 27001 is the international standard for managing information security; Annex A is its list of controls.`));
+  controls.append(
+    tableBlock(
+      doc,
+      'Controls and their ISO 27001 references',
+      ['ID', 'Control', 'Type', 'Status', 'ISO 27001 reference'],
+      risk.controls.map((c) => [c.id, c.description, capitalize(c.type), capitalize(c.status), c.iso_ref]),
+      { rowHeader: true },
+    ),
+  );
+  parts.push(controls);
+
+  // Treatment
+  const treatment = section(doc, 'h-treatment', 'Treatment');
+  treatment.append(
+    facts(doc, [
+      ['Analyst recommendation', risk.treatment.analyst_recommendation],
+      ['Owner decision', decisionLabel(risk.treatment.decision)],
+      ['Rationale', risk.treatment.rationale],
+    ]),
+  );
+  if (Array.isArray(risk.treatment.actions) && risk.treatment.actions.length > 0) {
+    const heading = el(doc, 'h3', '', 'Actions');
+    heading.id = 'h-actions';
+    treatment.append(heading);
+    treatment.append(
+      tableBlock(
+        doc,
+        'Treatment actions',
+        ['Action', 'Owner', 'Due', 'Status'],
+        risk.treatment.actions.map((a) => [a.action, a.owner, dateNode(doc, a.due), capitalize(a.status)]),
+      ),
+    );
+  }
+  parts.push(treatment);
+
+  // Acceptance record (only when there is one)
+  if (risk.acceptance) {
+    const acceptance = section(doc, 'h-acceptance', 'Risk acceptance');
+    acceptance.append(
+      facts(doc, [
+        ['Approved by', risk.acceptance.approved_by],
+        ['Approved on', dateNode(doc, risk.acceptance.approved_on)],
+        ['Expires on', dateNode(doc, risk.acceptance.expires_on)],
+        ['Conditions', risk.acceptance.conditions],
+      ]),
+    );
+    parts.push(acceptance);
+  }
+
+  // Regulatory drivers
+  if (Array.isArray(risk.regulatory_drivers) && risk.regulatory_drivers.length > 0) {
+    const drivers = section(doc, 'h-drivers', 'Regulatory drivers');
+    drivers.append(el(doc, 'p', 'note', 'HIPAA is the US law that protects patient health information.'));
+    const list = el(doc, 'ul');
+    for (const driver of risk.regulatory_drivers) list.append(el(doc, 'li', '', driver));
+    drivers.append(list);
+    parts.push(drivers);
+  }
+
+  // Review history
+  if (Array.isArray(risk.history) && risk.history.length > 0) {
+    const history = section(doc, 'h-history', 'Review history');
+    history.append(
+      tableBlock(
+        doc,
+        'Review history, newest first',
+        ['Date', 'Who', 'What changed'],
+        newestFirst(risk.history).map((h) => [dateNode(doc, h.date), h.who, h.summary]),
+      ),
+    );
+    parts.push(history);
+  }
+
+  return parts;
+}
+
+/**
+ * Fill the detail page for the risk with this ID.
+ * Returns true when a risk was shown, false when the ID was missing, malformed or unknown.
+ */
+function mountDetail(doc, risks, id) {
+  const heading = doc.getElementById('risk-heading');
+  const content = doc.getElementById('content');
+  const error = doc.getElementById('error');
+  const risk = findRisk(risks, id);
+
+  if (!risk) {
+    heading.textContent = 'Risk not found';
+    doc.title = NOT_FOUND_TITLE;
+    error.textContent = 'No risk matches that link. Go back to the register and choose a risk from the list.';
+    error.hidden = false;
+    content.replaceChildren();
+    return false;
+  }
+
+  heading.textContent = risk.title;
+  doc.title = detailTitle(risk);
+  const idLine = doc.getElementById('risk-id');
+  idLine.textContent = risk.id;
+  idLine.hidden = false;
+  content.replaceChildren(...buildDetailContent(doc, risk));
+  return true;
+}
+
+// ---- js/standalone.js
+// The standalone page: dashboard, heat map, filterable register and risk detail,
+// all in one file. Everything shown is set as plain text (textContent).
+// The page has two views. #view-list is the default; #risk/R-001 shows one risk.
+
+
+const LIST_TITLE = 'Risk register | Alderwick Chart';
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+function fill(doc, table, rows) {
+  table.tBodies[0].replaceChildren(
+    ...rows.map((cells) => {
+      const tr = doc.createElement('tr');
+      cells.forEach((cell, index) => {
+        const td = doc.createElement(index === 0 && cell.header ? 'th' : 'td');
+        if (cell.header) td.scope = 'row';
+        td.append(...[].concat(cell.nodes ?? cell));
+        tr.append(td);
+      });
+      return tr;
+    }),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Summary tiles
+// ---------------------------------------------------------------------------
+
+function tile(doc, label, value, detail) {
+  const box = el(doc, 'div', 'tile');
+  box.append(el(doc, 'dt', 'tile-label', label), el(doc, 'dd', 'tile-value', value), el(doc, 'dd', 'tile-detail', detail));
+  return box;
+}
+
+function drawTiles(doc, summary, asOf) {
+  const { inherentBands: inh, residualBands: res, controls, actions } = summary;
+  const accept = summary.acceptances[0];
+  const next = actions.next;
+  doc.getElementById('tiles').replaceChildren(
+    tile(doc, 'Risks on the register', String(summary.total), `${summary.decisions.mitigate} being reduced, ${summary.decisions.accept} accepted`),
+    tile(doc, 'High or Critical, before controls', String(inh.High + inh.Critical), `${inh.Critical} Critical, ${inh.High} High`),
+    tile(doc, 'High or Critical, after controls', String(res.High + res.Critical), `${res.Critical} Critical, ${res.High} High`),
+    tile(
+      doc,
+      'Average score, before to after',
+      `${summary.avgInherent} → ${summary.avgResidual}`,
+      `Controls cut the total score by ${summary.reductionPct}%`,
+    ),
+    tile(
+      doc,
+      'Controls in place',
+      `${controls['in place']} of ${controls.total}`,
+      `${controls.partial} partly in place, ${controls.planned} planned`,
+    ),
+    tile(
+      doc,
+      'Open actions',
+      String(actions.open),
+      `${actions.overdue} overdue${next ? `. Next: ${formatDate(next.date)} (${next.riskId})` : ''}`,
+    ),
+    tile(
+      doc,
+      'Accepted risks',
+      String(summary.acceptances.length),
+      accept ? `${accept.riskId} acceptance ends ${formatDate(accept.expires_on)}, ${formatDays(accept.days)}` : 'None',
+    ),
+  );
+  doc.getElementById('as-of').textContent = `Figures are as of ${formatDate(asOf)}.`;
+}
+
+// ---------------------------------------------------------------------------
+// Effect of controls
+// ---------------------------------------------------------------------------
+
+function drawEffect(doc, summary) {
+  const max = Math.max(1, summary.total);
+  const barCell = (band, count) => {
+    const wrap = el(doc, 'div', 'bar-cell');
+    const track = el(doc, 'span', 'bar-track');
+    const bar = el(doc, 'span', `bar bar-${band.toLowerCase()}`);
+    bar.style.width = `${(count / max) * 100}%`;
+    track.append(bar);
+    wrap.append(el(doc, 'span', 'bar-count', String(count)), track);
+    return wrap;
+  };
+  const rows = [...BAND_NAMES].reverse().map((band) => [
+    { header: true, nodes: el(doc, 'span', `band band-${band.toLowerCase()}`, band) },
+    barCell(band, summary.inherentBands[band]),
+    barCell(band, summary.residualBands[band]),
+  ]);
+  fill(doc, doc.getElementById('effect-table'), rows);
+  const i = summary.inherentBands;
+  const r = summary.residualBands;
+  doc.getElementById('effect-lead').textContent =
+    `Before controls, ${plural(i.High + i.Critical, 'risk')} rate High or Critical. After controls, ${r.High + r.Critical} do, and none are Critical.`
+      .replace('and none are Critical', r.Critical === 0 ? 'and none are Critical' : `and ${r.Critical} ${r.Critical === 1 ? 'is' : 'are'} Critical`);
+}
+
+// ---------------------------------------------------------------------------
+// Coming up
+// ---------------------------------------------------------------------------
+
+function drawUpcoming(doc, risks, asOf) {
+  const items = upcoming(risks, asOf, 10);
+  fill(
+    doc,
+    doc.getElementById('upcoming-table'),
+    items.map((item) => {
+      const link = el(doc, 'a', '', item.riskId);
+      link.href = `#risk/${encodeURIComponent(item.riskId)}`;
+      return [
+        { header: true, nodes: dateNode(doc, item.date) },
+        [el(doc, 'strong', '', item.kind), ' ', item.text],
+        link,
+        item.owner,
+        formatDays(item.days),
+      ];
+    }),
+  );
+  doc.getElementById('upcoming-lead').textContent = `The next ${items.length} dated items across all risks, soonest first.`;
+}
+
+// ---------------------------------------------------------------------------
+// Heat map
+// ---------------------------------------------------------------------------
+
+function drawHeat(doc, risks, view, filters, onPick) {
+  const grid = heatGrid(risks, view);
+  const table = doc.getElementById('heat-table');
+  const viewWord = view === 'inherent' ? 'before controls (inherent)' : 'after controls (residual)';
+  doc.getElementById('heat-caption').textContent = `Heat map ${viewWord}: likelihood by impact, with the risks in each cell`;
+
+  const head = doc.createElement('tr');
+  const corner = doc.createElement('td');
+  corner.append(el(doc, 'span', 'visually-hidden', 'Likelihood down, impact across'));
+  head.append(corner);
+  for (let impact = 1; impact <= 5; impact += 1) {
+    const th = doc.createElement('th');
+    th.scope = 'col';
+    th.append(`${impact}`, el(doc, 'span', 'axis-label', IMPACT_LABELS[impact - 1]));
+    head.append(th);
+  }
+  table.tHead.replaceChildren(head);
+
+  const rows = grid.map((cells) => {
+    const tr = doc.createElement('tr');
+    const th = doc.createElement('th');
+    th.scope = 'row';
+    th.append(`${cells[0].likelihood}`, el(doc, 'span', 'axis-label', LIKELIHOOD_LABELS[cells[0].likelihood - 1]));
+    tr.append(th);
+    for (const cell of cells) {
+      const td = el(doc, 'td', `heat-cell cell-${cell.band.toLowerCase()}`);
+      td.append(el(doc, 'span', 'heat-score', String(cell.score)));
+      const bandText = `score ${cell.score}, ${cell.band}`;
+      if (cell.ids.length === 0) {
+        td.append(el(doc, 'span', 'visually-hidden', `No risks, ${bandText}`));
+      } else {
+        const selected = Boolean(filters.cell && filters.cell.view === view && filters.cell.likelihood === cell.likelihood && filters.cell.impact === cell.impact);
+        const button = el(doc, 'button', 'heat-btn');
+        button.type = 'button';
+        button.setAttribute('aria-pressed', String(selected));
+        button.append(
+          el(doc, 'span', 'heat-count', String(cell.ids.length)),
+          el(doc, 'span', 'heat-ids', cell.ids.join(', ')),
+          el(doc, 'span', 'visually-hidden', `${plural(cell.ids.length, 'risk')}, ${bandText}. Filter the register to these risks.`),
+        );
+        button.addEventListener('click', () => onPick({ view, likelihood: cell.likelihood, impact: cell.impact }, selected));
+        td.append(button);
+      }
+      tr.append(td);
+    }
+    return tr;
+  });
+  table.tBodies[0].replaceChildren(...rows);
+
+  // The same information as a plain table.
+  const text = heatTableRows(risks, view);
+  doc.getElementById('heat-text-caption').textContent = `Risks with their likelihood, impact and score, ${viewWord}, highest score first`;
+  const body = doc.getElementById('heat-text-table').tBodies[0];
+  body.replaceChildren(
+    ...text.map((row) => {
+      const tr = doc.createElement('tr');
+      const th = el(doc, 'th', '', `${row.id} ${row.title}`);
+      th.scope = 'row';
+      const score = doc.createElement('td');
+      score.append(el(doc, 'span', 'score', String(row.score)), ' ', el(doc, 'span', `band band-${row.band.toLowerCase()}`, row.band));
+      tr.append(
+        th,
+        el(doc, 'td', '', `${row.likelihood} ${LIKELIHOOD_LABELS[row.likelihood - 1]}`),
+        el(doc, 'td', '', `${row.impact} ${IMPACT_LABELS[row.impact - 1]}`),
+        score,
+      );
+      return tr;
+    }),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Register with filters
+// ---------------------------------------------------------------------------
+
+function buildHead(doc, table) {
+  const tr = doc.createElement('tr');
+  for (const column of COLUMNS) {
+    const th = doc.createElement('th');
+    th.scope = 'col';
+    th.dataset.key = column.key;
+    th.setAttribute('aria-sort', 'none');
+    const button = el(doc, 'button', 'sort-button');
+    button.type = 'button';
+    button.append(
+      el(doc, 'span', 'sort-label', column.label),
+      el(doc, 'span', 'sort-state visually-hidden', ''),
+      el(doc, 'span', 'sort-arrow', ''),
+    );
+    button.querySelector('.sort-arrow').setAttribute('aria-hidden', 'true');
+    th.append(button);
+    tr.append(th);
+  }
+  table.tHead.replaceChildren(tr);
+}
+
+function setOptions(doc, select, allLabel, values) {
+  select.replaceChildren(new doc.defaultView.Option(allLabel, ''), ...values.map((v) => new doc.defaultView.Option(v, v)));
+}
+
+const hrefFor = (row) => `#risk/${encodeURIComponent(row.id)}`;
+
+// ---------------------------------------------------------------------------
+// The whole page
+// ---------------------------------------------------------------------------
+
+/** Wire up the page. `data` is the parsed data file. */
+function mountApp(doc, data) {
+  const win = doc.defaultView;
+  const risks = data.risks;
+  const asOf = data.company.as_of;
+  const rows = toRows(risks);
+  const summary = summarize(risks, asOf);
+  const status = doc.getElementById('status');
+
+  const state = { sort: { ...DEFAULT_SORT }, filters: { ...NO_FILTERS }, heatView: 'residual' };
+  const announce = (message) => {
+    status.textContent = message;
+  };
+
+  // --- static parts
+  drawTiles(doc, summary, asOf);
+  drawEffect(doc, summary);
+  drawUpcoming(doc, risks, asOf);
+
+  const problems = validateRegister(risks);
+  if (problems.length > 0) {
+    const note = el(doc, 'p', 'error', `${plural(problems.length, 'data quality problem')} found. First one: ${problems[0].message}`);
+    note.setAttribute('role', 'alert');
+    doc.getElementById('as-of').after(note);
+  }
+
+  // --- register
+  const table = doc.getElementById('register');
+  buildHead(doc, table);
+  const selects = {
+    category: doc.getElementById('f-category'),
+    band: doc.getElementById('f-band'),
+    status: doc.getElementById('f-status'),
+    owner: doc.getElementById('f-owner'),
+  };
+  setOptions(doc, selects.category, 'All categories', CATEGORIES);
+  setOptions(doc, selects.band, 'All bands', BAND_NAMES);
+  setOptions(doc, selects.status, 'All statuses', STATUSES);
+  setOptions(doc, selects.owner, 'All owners', [...new Set(rows.map((r) => r.owner.name))].sort());
+  const clearAll = doc.getElementById('filters-clear');
+  const count = doc.getElementById('count');
+
+  function drawRegister() {
+    const visible = sortRows(filterRows(rows, state.filters), state.sort.key, state.sort.direction);
+    const body = table.tBodies[0];
+    if (visible.length === 0) {
+      const tr = doc.createElement('tr');
+      const td = el(doc, 'td', '', 'No risks match the filters. Clear a filter to see more.');
+      td.colSpan = COLUMNS.length;
+      tr.append(td);
+      body.replaceChildren(tr);
+    } else {
+      body.replaceChildren(...visible.map((row) => buildRow(doc, row, hrefFor)));
+    }
+    for (const th of table.querySelectorAll('th[data-key]')) {
+      const active = th.dataset.key === state.sort.key;
+      const word = state.sort.direction === 'asc' ? 'ascending' : 'descending';
+      th.setAttribute('aria-sort', active ? word : 'none');
+      th.querySelector('.sort-state').textContent = active ? `, sorted ${word}` : '';
+      th.querySelector('.sort-arrow').textContent = active ? (state.sort.direction === 'asc' ? '▲' : '▼') : '';
+    }
+    const parts = filterSummary(state.filters);
+    count.textContent = `Showing ${visible.length} of ${rows.length} risks.${parts.length ? ` Filters: ${parts.join('; ')}.` : ''}`;
+    clearAll.disabled = !hasFilters(state.filters);
+    return visible.length;
+  }
+
+  function drawHeatAndFilterNote() {
+    drawHeat(doc, risks, state.heatView, state.filters, (cell, wasSelected) => {
+      state.filters = { ...state.filters, cell: wasSelected ? null : cell };
+      refresh();
+      const n = drawRegister();
+      announce(wasSelected ? `Heat map filter cleared. Showing ${n} of ${rows.length} risks.` : `Showing ${plural(n, 'risk')} in that cell.`);
+      const again = [...doc.querySelectorAll('#heat-table .heat-btn')].find((b) => b.getAttribute('aria-pressed') === 'true');
+      (again ?? doc.querySelector('#heat-table .heat-btn'))?.focus();
+    });
+    doc.getElementById('heat-residual').setAttribute('aria-pressed', String(state.heatView === 'residual'));
+    doc.getElementById('heat-inherent').setAttribute('aria-pressed', String(state.heatView === 'inherent'));
+    const note = doc.getElementById('heat-filter');
+    const cell = state.filters.cell;
+    note.hidden = !cell;
+    if (cell) {
+      doc.getElementById('heat-filter-text').textContent =
+        `The register is filtered to the ${cell.view} heat map cell with likelihood ${cell.likelihood} and impact ${cell.impact}.`;
+    }
+  }
+
+  function refresh() {
+    drawHeatAndFilterNote();
+  }
+
+  for (const [key, select] of Object.entries(selects)) {
+    select.addEventListener('change', () => {
+      state.filters = { ...state.filters, [key]: select.value };
+      const n = drawRegister();
+      announce(`Showing ${plural(n, 'risk')} of ${rows.length}.`);
+    });
+  }
+  clearAll.addEventListener('click', () => {
+    state.filters = { ...NO_FILTERS };
+    for (const select of Object.values(selects)) select.value = '';
+    refresh();
+    const n = drawRegister();
+    announce(`All filters cleared. Showing ${n} of ${rows.length} risks.`);
+    doc.getElementById('register-heading').focus();
+  });
+  doc.getElementById('heat-filter-clear').addEventListener('click', () => {
+    state.filters = { ...state.filters, cell: null };
+    refresh();
+    const n = drawRegister();
+    announce(`Heat map filter cleared. Showing ${n} of ${rows.length} risks.`);
+  });
+  for (const button of table.querySelectorAll('th[data-key] button')) {
+    button.addEventListener('click', () => {
+      state.sort = nextSort(state.sort, button.closest('th').dataset.key);
+      drawRegister();
+      announce(`Sorted by ${columnLabel(state.sort.key)}, ${state.sort.direction === 'asc' ? 'ascending' : 'descending'}.`);
+    });
+  }
+  for (const view of ['residual', 'inherent']) {
+    doc.getElementById(`heat-${view}`).addEventListener('click', () => {
+      state.heatView = view;
+      // A heat map filter belongs to the view it was picked in.
+      if (state.filters.cell && state.filters.cell.view !== view) {
+        state.filters = { ...state.filters, cell: null };
+        drawRegister();
+      }
+      drawHeatAndFilterNote();
+      announce(`Heat map now shows ${view === 'inherent' ? 'inherent risk, before controls' : 'residual risk, after controls'}.`);
+    });
+  }
+
+  drawHeatAndFilterNote();
+  drawRegister();
+
+  // --- views and navigation
+  const listView = doc.getElementById('view-list');
+  const detailView = doc.getElementById('view-detail');
+
+  function showList(anchorId) {
+    detailView.hidden = true;
+    listView.hidden = false;
+    doc.title = LIST_TITLE;
+    const target = anchorId && doc.getElementById(anchorId);
+    if (target) {
+      target.scrollIntoView?.();
+      // Move focus to the section's heading so keyboard and screen reader users land there.
+      const focusable = target.matches('section') ? target.querySelector('h2[tabindex]') : target;
+      if (focusable && focusable.getAttribute('tabindex') === '-1') focusable.focus({ preventScroll: true });
+    } else {
+      win.scrollTo?.(0, 0);
+      doc.getElementById('list-heading').focus();
+    }
+  }
+
+  function showDetail(id) {
+    const heading = doc.getElementById('risk-heading');
+    const content = doc.getElementById('content');
+    const error = doc.getElementById('error');
+    const idLine = doc.getElementById('risk-id');
+    const risk = findRisk(risks, id);
+    listView.hidden = true;
+    detailView.hidden = false;
+    if (!risk) {
+      heading.textContent = 'Risk not found';
+      doc.title = NOT_FOUND_TITLE;
+      error.textContent = 'No risk matches that link. Go back to the register and choose a risk from the list.';
+      error.hidden = false;
+      idLine.hidden = true;
+      content.replaceChildren();
+    } else {
+      heading.textContent = risk.title;
+      doc.title = detailTitle(risk);
+      error.hidden = true;
+      idLine.textContent = risk.id;
+      idLine.hidden = false;
+      content.replaceChildren(...buildDetailContent(doc, risk));
+    }
+    win.scrollTo?.(0, 0);
+    heading.focus();
+  }
+
+  function route() {
+    const hash = win.location.hash;
+    const match = /^#risk\/(.*)$/.exec(hash);
+    if (match) {
+      let id = '';
+      try {
+        id = decodeURIComponent(match[1]);
+      } catch {
+        id = '';
+      }
+      showDetail(id);
+    } else {
+      showList(hash.slice(1));
+    }
+  }
+
+  win.addEventListener('hashchange', route);
+  route();
+}
+
+/** Read the embedded data and start the page. */
+function start(doc) {
+  const node = doc.getElementById('risk-data');
+  let data;
+  try {
+    data = JSON.parse(node.textContent);
+  } catch {
+    const message = doc.createElement('p');
+    message.className = 'error';
+    message.textContent = 'The risk data in this file could not be read.';
+    doc.getElementById('main').prepend(message);
+    return;
+  }
+  mountApp(doc, data);
+}
+
+start(document);
+})();
+</script>
+</body>
+</html>

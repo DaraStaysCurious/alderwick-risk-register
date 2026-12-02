@@ -1,0 +1,202 @@
+{
+  "company": {
+    "name": "Alderwick Health Systems",
+    "product": "Alderwick Chart",
+    "description": "Cloud-based electronic health record used by nurses, physicians and registration staff at about 60 US hospitals",
+    "employees": 350,
+    "hosting": "AWS",
+    "as_of": "2026-11-25",
+    "synthetic": true
+  },
+  "risks": [
+    {
+      "id": "R-001",
+      "title": "Cloud storage misconfiguration exposes patient data",
+      "category": "Cloud",
+      "statement": {
+        "cause": "Scanned chart documents sit in cloud storage and infrastructure changes ship weekly",
+        "event": "A storage bucket or snapshot is set to public or shared too widely",
+        "consequence": "Patient records are exposed, hospitals must notify patients, and regulators open inquiries"
+      },
+      "assets": ["Scanned chart document storage", "Database snapshots"],
+      "owner": {"name": "Priya Raman", "title": "VP Engineering"},
+      "analyst": "Dara",
+      "inherent": {"likelihood": 4, "impact": 5, "rationale": "Misconfiguration is one of the most common causes of cloud incidents, and one public bucket could expose more than 50,000 records."},
+      "controls": [
+        {"id": "C-001", "description": "Organization-wide block on public storage access, enforced by policy", "type": "preventive", "status": "in place", "iso_ref": "A.8.9 Configuration management"},
+        {"id": "C-002", "description": "Continuous configuration monitoring with alerts for public or unencrypted storage", "type": "detective", "status": "in place", "iso_ref": "A.8.16 Monitoring activities"},
+        {"id": "C-003", "description": "Infrastructure-as-code scanning blocks insecure storage definitions before release", "type": "preventive", "status": "partial", "iso_ref": "A.8.25 Secure development life cycle"},
+        {"id": "C-004", "description": "Patient data encrypted at rest with customer-managed keys", "type": "preventive", "status": "in place", "iso_ref": "A.8.24 Use of cryptography"}
+      ],
+      "residual": {"likelihood": 2, "impact": 4, "rationale": "Blocking and monitoring make public exposure unlikely. Encrypted objects need key access to be read, so impact drops one level, but other sharing paths remain."},
+      "treatment": {
+        "analyst_recommendation": "Mitigate. Finish infrastructure-as-code scanning, which covers 8 of 12 release pipelines today.",
+        "decision": "mitigate",
+        "rationale": "Existing controls already bring the risk to Medium. Closing the scanning gap removes the main remaining path.",
+        "actions": [
+          {"action": "Extend code scanning to the remaining 4 release pipelines", "owner": "Priya Raman", "due": "2027-01-29", "status": "in progress"},
+          {"action": "Run a storage exposure test and report results to the CISO", "owner": "Priya Raman", "due": "2027-02-26", "status": "planned"}
+        ]
+      },
+      "acceptance": null,
+      "status": "In treatment",
+      "regulatory_drivers": ["HIPAA Security Rule: access control (45 CFR 164.312(a)(1))", "HIPAA Breach Notification Rule (45 CFR 164.400-414)"],
+      "last_reviewed": "2026-11-10",
+      "next_review": "2027-05-10",
+      "history": [{"date": "2026-11-10", "who": "Dara", "summary": "Initial assessment"}]
+    },
+    {
+      "id": "R-002",
+      "title": "Subprocessor breach exposes patient data",
+      "category": "Third party",
+      "statement": {
+        "cause": "Alderwick shares patient data with 9 outside companies, such as transcription and appointment-reminder services, whose security it cannot directly control",
+        "event": "One of them is breached or mishandles the data",
+        "consequence": "Patient data is exposed, several hospitals must notify patients, and contract penalties follow"
+      },
+      "assets": ["Transcription service data feed", "Appointment-reminder messages"],
+      "owner": {"name": "Marcus Delgado", "title": "Head of Procurement and Vendor Management"},
+      "analyst": "Dara",
+      "inherent": {"likelihood": 3, "impact": 5, "rationale": "Healthcare supply chains are frequent breach targets, and one subprocessor could hold data for many hospitals at once."},
+      "controls": [
+        {"id": "C-001", "description": "Security questionnaire and evidence review before onboarding any subprocessor", "type": "preventive", "status": "in place", "iso_ref": "A.5.19 Information security in supplier relationships"},
+        {"id": "C-002", "description": "Signed business associate agreement (a contract requiring the vendor to protect patient data) with 72-hour breach notice; signed with 7 of 9 subprocessors", "type": "preventive", "status": "partial", "iso_ref": "A.5.20 Addressing information security within supplier agreements"},
+        {"id": "C-003", "description": "Annual reassessment plus continuous security-rating monitoring of subprocessors", "type": "detective", "status": "partial", "iso_ref": "A.5.22 Monitoring, review and change management of supplier services"},
+        {"id": "C-004", "description": "Send subprocessors only the fields they need, with clinical detail removed", "type": "preventive", "status": "planned", "iso_ref": "A.8.11 Data masking"}
+      ],
+      "residual": {"likelihood": 3, "impact": 4, "rationale": "Contracts and due diligence reduce impact but cannot stop a vendor's own breach. Likelihood stays Possible until data minimisation is in place."},
+      "treatment": {
+        "analyst_recommendation": "Mitigate. Close the two missing agreements first, then cut the data shared with the reminder service.",
+        "decision": "mitigate",
+        "rationale": "Alderwick cannot avoid using subprocessors. It can shrink what they hold and share the financial loss through cyber insurance, which the owner will confirm covers vendor breaches.",
+        "actions": [
+          {"action": "Sign business associate agreements with the 2 remaining subprocessors", "owner": "Marcus Delgado", "due": "2026-12-18", "status": "in progress"},
+          {"action": "Remove clinical details from appointment-reminder messages", "owner": "Hannah Okafor", "due": "2027-01-22", "status": "planned"},
+          {"action": "Confirm cyber insurance covers subprocessor breaches", "owner": "Marcus Delgado", "due": "2027-01-29", "status": "planned"}
+        ]
+      },
+      "acceptance": null,
+      "status": "In treatment",
+      "regulatory_drivers": ["HIPAA Security Rule: business associate contracts (45 CFR 164.308(b)(1))"],
+      "last_reviewed": "2026-11-10",
+      "next_review": "2027-02-10",
+      "history": [{"date": "2026-11-10", "who": "Dara", "summary": "Initial assessment"}]
+    },
+    {
+      "id": "R-003",
+      "title": "AI documentation assistant leaks patient data",
+      "category": "AI",
+      "statement": {
+        "cause": "The AI note-drafting assistant sends dictation and chart text to an external large language model service",
+        "event": "Patient data is kept, reused for model training, or exposed through a crafted prompt",
+        "consequence": "Unauthorised disclosure of patient data, hospitals switch the feature off, and regulators take notice"
+      },
+      "assets": ["AI note-drafting assistant", "Prompt and response logs"],
+      "owner": {"name": "Hannah Okafor", "title": "Chief Product Officer"},
+      "analyst": "Dara",
+      "inherent": {"likelihood": 4, "impact": 4, "rationale": "The assistant handles free-text patient detail all day, and prompt-based attacks are widely known. Exposure could reach thousands of records."},
+      "controls": [
+        {"id": "C-001", "description": "Contract with the model provider: no retention, no training on customer data, business associate agreement signed", "type": "preventive", "status": "in place", "iso_ref": "A.5.23 Information security for use of cloud services"},
+        {"id": "C-002", "description": "Automatic removal of names, dates of birth and record numbers before text leaves Alderwick; covers 3 of 4 request paths", "type": "preventive", "status": "partial", "iso_ref": "A.8.12 Data leakage prevention"},
+        {"id": "C-003", "description": "Prompt logs restricted to security staff and deleted after 30 days", "type": "preventive", "status": "in place", "iso_ref": "A.8.10 Information deletion"},
+        {"id": "C-004", "description": "Adversarial testing of the assistant for prompt-injection attacks before each major release", "type": "detective", "status": "planned", "iso_ref": "A.8.29 Security testing in development and acceptance"}
+      ],
+      "residual": {"likelihood": 3, "impact": 3, "rationale": "Contract terms, partial redaction and short log retention reduce both likelihood and impact. A clinician must also review and sign every drafted note, which limits harm from wrong output."},
+      "treatment": {
+        "analyst_recommendation": "Mitigate. Do not onboard new hospitals to the assistant until redaction covers all four request paths.",
+        "decision": "mitigate",
+        "rationale": "The owner agreed to finish redaction before expanding but wants current customers to keep the feature, because they have the contract protections in place.",
+        "actions": [
+          {"action": "Extend automatic redaction to the fourth request path", "owner": "Hannah Okafor", "due": "2027-01-15", "status": "in progress"},
+          {"action": "Run the first prompt-injection test round and fix the findings", "owner": "Priya Raman", "due": "2027-02-12", "status": "planned"}
+        ]
+      },
+      "acceptance": null,
+      "status": "In treatment",
+      "regulatory_drivers": ["HIPAA Privacy Rule: minimum necessary standard (45 CFR 164.502(b))", "HIPAA Security Rule: transmission security (45 CFR 164.312(e)(1))"],
+      "last_reviewed": "2026-11-10",
+      "next_review": "2027-05-10",
+      "history": [{"date": "2026-11-10", "who": "Dara", "summary": "Initial assessment"}]
+    },
+    {
+      "id": "R-004",
+      "title": "Ransomware locks hospitals out of the system",
+      "category": "Resilience",
+      "statement": {
+        "cause": "Criminal groups target healthcare suppliers because outages pressure victims to pay, and one stolen login or exposed remote-access service can be enough to get in",
+        "event": "Ransomware encrypts production systems and tries to destroy backups",
+        "consequence": "Hospitals lose chart access for days, staff fall back to paper, patient safety is at risk, and stolen data is used for extortion"
+      },
+      "assets": ["Production application and database", "Backups", "Build servers"],
+      "owner": {"name": "Tomas Lindqvist", "title": "VP Infrastructure and Reliability"},
+      "analyst": "Dara",
+      "inherent": {"likelihood": 4, "impact": 5, "rationale": "Healthcare is a leading ransomware target, and more than 3 days of downtime could put patients at risk across many hospitals."},
+      "controls": [
+        {"id": "C-001", "description": "Phishing-resistant multi-factor authentication for all staff and administrator access", "type": "preventive", "status": "in place", "iso_ref": "A.8.5 Secure authentication"},
+        {"id": "C-002", "description": "Immutable offsite backups (cannot be altered or deleted), with a restore test every quarter", "type": "corrective", "status": "in place", "iso_ref": "A.8.13 Information backup"},
+        {"id": "C-003", "description": "Endpoint detection and response with 24/7 monitoring; covers laptops but not yet all build servers", "type": "detective", "status": "partial", "iso_ref": "A.8.7 Protection against malware"},
+        {"id": "C-004", "description": "Read-only downtime mode so hospitals can view recent patient charts during an outage", "type": "corrective", "status": "planned", "iso_ref": "A.5.30 ICT readiness for business continuity"}
+      ],
+      "residual": {"likelihood": 3, "impact": 4, "rationale": "Strong sign-in controls and immutable backups lower both likelihood and recovery time. Until downtime mode exists, a long outage would still disrupt care, so the risk stays High."},
+      "treatment": {
+        "analyst_recommendation": "Mitigate. Build downtime mode first, because it cuts patient-safety impact more than any other open action.",
+        "decision": "mitigate",
+        "rationale": "The owner accepted the priority order. Cyber insurance is kept as a secondary way to share financial loss.",
+        "actions": [
+          {"action": "Extend endpoint detection to the remaining build servers", "owner": "Tomas Lindqvist", "due": "2026-12-18", "status": "in progress"},
+          {"action": "Restore the production database from immutable backup in a full exercise", "owner": "Tomas Lindqvist", "due": "2027-01-29", "status": "planned"},
+          {"action": "Release downtime mode to two pilot hospitals", "owner": "Tomas Lindqvist", "due": "2027-03-31", "status": "planned"}
+        ]
+      },
+      "acceptance": null,
+      "status": "In treatment",
+      "regulatory_drivers": ["HIPAA Security Rule: contingency plan (45 CFR 164.308(a)(7))"],
+      "last_reviewed": "2026-11-10",
+      "next_review": "2027-02-10",
+      "history": [{"date": "2026-11-10", "who": "Dara", "summary": "Initial assessment"}]
+    },
+    {
+      "id": "R-005",
+      "title": "Privileged access reviews lapse",
+      "category": "Compliance",
+      "statement": {
+        "cause": "The quarterly review of who has administrator access to production runs on a manual spreadsheet, and the reviewer role changed hands so the Q3 2026 review was missed",
+        "event": "People who have left or changed roles keep powerful access unnoticed, and an auditor records a nonconformity (a failure to meet the standard) against ISO 27001",
+        "consequence": "Certification renewal is delayed and the chance of misuse of patient data access rises"
+      },
+      "assets": ["Production administrator accounts", "ISO 27001 certification"],
+      "owner": {"name": "Grace Whitfield", "title": "Director of IT Operations"},
+      "analyst": "Dara",
+      "inherent": {"likelihood": 4, "impact": 3, "rationale": "A manual process with one reviewer is likely to slip again. Impact is a moderate audit finding with some chance of access misuse."},
+      "controls": [
+        {"id": "C-001", "description": "Monthly automated report of administrator accounts, including any with no login in 30 days, reviewed and signed by IT Operations", "type": "detective", "status": "in place", "iso_ref": "A.8.2 Privileged access rights"},
+        {"id": "C-002", "description": "Joiner, mover and leaver checklist linked to the HR system", "type": "preventive", "status": "partial", "iso_ref": "A.5.18 Access rights"},
+        {"id": "C-003", "description": "Identity governance tool that runs access reviews automatically", "type": "preventive", "status": "planned", "iso_ref": "A.5.18 Access rights"}
+      ],
+      "residual": {"likelihood": 3, "impact": 2, "rationale": "The monthly report catches unused administrator accounts within 30 days, which limits both exposure and how serious an auditor would judge the gap."},
+      "treatment": {
+        "analyst_recommendation": "Mitigate now. Finish the overdue review within two weeks and select tooling this quarter.",
+        "decision": "accept",
+        "rationale": "Tool selection and rollout cannot finish sooner than February. The owner and CISO accepted the interim risk for 90 days because the monthly report covers the gap. The analyst agrees only while the conditions below are met.",
+        "actions": [
+          {"action": "Complete the overdue Q3 2026 privileged access review", "owner": "Grace Whitfield", "due": "2026-12-04", "status": "in progress"},
+          {"action": "Select the identity governance tool", "owner": "Grace Whitfield", "due": "2027-01-29", "status": "planned"}
+        ]
+      },
+      "acceptance": {
+        "approved_by": "Dr. Elena Voss, CISO",
+        "approved_on": "2026-11-20",
+        "expires_on": "2027-02-18",
+        "conditions": "Monthly administrator report is reviewed and signed. The Q3 review is complete by 4 Dec 2026. The acceptance lapses automatically if either condition is missed."
+      },
+      "status": "Accepted",
+      "regulatory_drivers": ["ISO 27001:2022 certification maintenance"],
+      "last_reviewed": "2026-11-20",
+      "next_review": "2027-02-04",
+      "history": [
+        {"date": "2026-11-10", "who": "Dara", "summary": "Initial assessment"},
+        {"date": "2026-11-20", "who": "Dr. Elena Voss", "summary": "Risk accepted for 90 days with conditions"}
+      ]
+    }
+  ]
+}

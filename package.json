@@ -1,0 +1,19 @@
+{
+  "name": "alderwick-risk-register",
+  "version": "0.1.0",
+  "description": "Fictional enterprise risk register for a hospital charting system (synthetic data only)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "start": "node scripts/serve.js",
+    "build": "node scripts/build-standalone.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "jsdom": "31.0.1"
+  }
+}
