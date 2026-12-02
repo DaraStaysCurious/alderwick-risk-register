@@ -8,7 +8,7 @@ Hospital staff use a cloud-based electronic health record (EHR) to record and tr
 
 ## What I built
 
-A risk register with five risks, each with an owner, controls, a treatment decision and a review history, and a dashboard that summarises them. Live demo: _add your link_.
+A risk register with five risks, each with an owner, controls, a treatment decision and a review history, and a dashboard that summarises them. Live demo: https://darastayscurious.github.io/alderwick-risk-register/ .
 
 ## The five risks
 
