@@ -6,7 +6,7 @@ A fictional enterprise risk register for **Alderwick Chart**, a made-up cloud-ba
 
 ![Dashboard preview: summary tiles and risk heat map](docs/screenshot.png)
 
-**Live demo:** https://YOUR-USERNAME.github.io/alderwick-risk-register/ (replace with your link once GitHub Pages is on)
+**Live demo:** https://DaraStaysCurious.github.io/alderwick-risk-register/ (replace with your link once GitHub Pages is on)
 
 **What to look at:** a summary dashboard, a 5 by 5 heat map (before and after controls), a sortable and filterable register, and a detail page for each risk. See [CASE-STUDY.md](CASE-STUDY.md) for the analyst thinking behind it.
 
